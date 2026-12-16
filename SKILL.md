@@ -5,12 +5,6 @@ description: Create, edit, and verify EasyEDA Pro / 嘉立创EDA专业版 .eprj3
 
 # EasyEDA Pro eprj3
 
-用户选择 Naw + LiangShun 的完整布局布线工作流时，读取
-[融合工作流入口](workflows/naw-liangshun/skills/pcb-workflow/SKILL.md) 和
-[运行说明](workflows/naw-liangshun/docs/FUSION.md)。该工作流有独立的任务、候选、预算、受控写入和验收，
-使用其 pcb-agent 命令，不把两套写板器串联。下文继续是默认声明式设计流程。
-只检查默认 design.json 的布局意图时，使用 [layout-review](docs/layout-review.md)。
-
 **AI 决定布局，脚本只负责写入与检查；布线优先 AI 显式指定，客户端自动布线与 AI 布线脚本是允许的备选。** 原理图的符号坐标、旋转、连线、标号、电源符号和跨页端口，以及 PCB 的板框、器件位置，均由你明确指定；自动布局仍然禁用。PCB 布线三选一：① `pcb.tracks`/`pcb.vias` 逐段显式指定（首选，可复现）；② `eda.js route` 调用客户端自动布线；③ 你编写布线 JS 脚本（读焊盘/网络信息、自行计算路径，经 `eda.js run` 在客户端执行 `pcb_PrimitiveLine/Via.create`）。无论哪种，写完必须用本地 DRC（routed 模式）和网表比对复核。不要用自写搜索/排版程序替代布局工程判断。
 
 ## 工作流程
@@ -52,3 +46,21 @@ node scripts/report.js --dir <project> --design design.json --report build.json
 - 规则与检查：[docs/checks.md](docs/checks.md)；记录格式：[docs/format-reference.md](docs/format-reference.md)
 - 客户端库、网表、截图、铺铜：[docs/cli.md](docs/cli.md)
 - 保留已有工程时的增量操作：[docs/workflow.md](docs/workflow.md)
+
+## 声明的布局与布线候选
+
+`A.pcbTools(geometry)` 提供可选的只读算法辅助。它复用 `build.js --geometry` 的焊盘、网络、板框和层信息，输出候选、排序、关系问题与安全顺序，不应用坐标，也不创建铜。
+
+```js
+const A = require('./scripts/lib/authoring').createAuthoring();
+const tools = A.pcbTools(geometry);
+const result = tools.placement({
+  kind: 'near', ref: 'C1', pad: '1', anchor: 'U1.5',
+  gridMil: 10, radiusMil: 100, angles: [0, 90, 180, 270],
+  reason: 'Keep the declared decoupling pad near the actual supply pad'
+});
+```
+
+候选由作者显式给定 `near`、`row`、`chain` 或 `module` 条件和搜索范围。`tools.compare()` 检查作者提供的姿态，返回共享 DRC、几何指纹、显式服务距离、交叉提示和逐件安全顺序。`pcb.review` 可声明 `serviceLinks`、两端件串联朝向、总线焊盘顺序和矩形通道容量；容量必须明确给出网络、线宽、间距、层和端点。`tools.route()` 仅对单个未布双端信号网生成受限单层路径候选，`tools.meander()` 只在作者指定的矩形通道内尝试单端长度补偿。它们不是整板布线器，也不求解差分、多端或换层。
+
+选定候选后，作者仍须把显式几何写入 `design.json`，交给原来的 `build.js`、本地 DRC 和客户端流程复核。路径候选逐项对照当前全部基线 DRC 错误，只拒绝新增错误及所选网络残留；基线错误完整返回，不能被当作已经消除。算法复用上游 DRC，但几何模型仍是受支持的矩形板框、顶层贴装和可表示焊盘上的保守近似；不支持旧铜返工、复杂板框、底层镜像、铺铜、换层或未声明规则，已有铜只作为候选检查中的障碍，不能被修改或豁免。候选通过不等于原生 DRC、阻抗、回流或制造验收。专项回归运行 `node test/pcb-tools.js`，完整回归运行 `npm test`。

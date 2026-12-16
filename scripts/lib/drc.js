@@ -307,6 +307,11 @@ function jointAngle(a, b) {
  * mode is read off the file itself (no tracks → nothing was routed).
  */
 function runDrc(file, opts) {
+  return checkGeometry(pcbGeometry(file), opts);
+}
+
+/** The same checks for resolved candidate geometry; no project is read or written. */
+function checkGeometry(geo, opts) {
   const given = (opts && opts.rules) || {};
   // Undefined overrides must not clobber the defaults.
   for (const k of Object.keys(given)) if (given[k] === undefined) delete given[k];
@@ -318,7 +323,6 @@ function runDrc(file, opts) {
     code, level: RULES[code].level, msg
   }, extra || {}));
 
-  const geo = pcbGeometry(file);
   const placedOnly = opts && opts.placedOnly !== undefined
     ? !!opts.placedOnly
     : geo.tracks.length === 0;
@@ -677,5 +681,5 @@ function runDrc(file, opts) {
   };
 }
 
-module.exports = { RULES, DEFAULTS, runDrc, pcbGeometry, docSplit, stringRect };
+module.exports = { RULES, DEFAULTS, runDrc, checkGeometry, pcbGeometry, docSplit, stringRect };
 void fs;

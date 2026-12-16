@@ -62,5 +62,8 @@ findings** — existing projects behave exactly as before.
 - **No auto-layout.** Nothing here writes `pcb.place`; the fix is always an edit
   to the design file.
 
-The complete candidate and incremental execution workflow is documented in
-[Naw + LiangShun](naw-liangshun.md). This command remains an independent declaration checker.
+## Relation and route candidates
+
+The repository provides an opt-in JavaScript candidate API through `A.pcbTools(geometry)`; see the integration section in [SKILL.md](../SKILL.md). The review/build gates also check explicit service links, series orientation, pad order and declared corridor capacity. Candidate generation never applies coordinates or writes copper.
+
+`layout-review.js` remains an independent declaration checker; the candidate helpers reuse resolved geometry and shared DRC rather than replacing the build pipeline. Route and meander results are incremental: every baseline DRC error is returned, and only new errors or residual errors on the selected net reject a candidate. The shared candidate model is conservative and does not see client-only copper, pours or native manufacturing checks.

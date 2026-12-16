@@ -180,6 +180,8 @@ function parseFootprintEntry(entry) {
       h: d.height,
       hole: b.hole === undefined ? null : b.hole,
       layer: b.layerId,
+      angle: b.padAngle || 0,
+      shape: d.padType,
       elemId: r.id
     });
   }
@@ -237,7 +239,8 @@ function pathToPoints(p) {
 function placedPads(fp, x, y, angle) {
   return fp.pads.map((p) => {
     const r = G.rotate(p.x, p.y, angle || 0);
-    return { num: String(p.num), x: G.round(x + r.x), y: G.round(y + r.y), w: p.w, h: p.h, hole: p.hole };
+    return { num: String(p.num), x: G.round(x + r.x), y: G.round(y + r.y), w: p.w, h: p.h, hole: p.hole,
+      ...(p.angle !== undefined ? { angle: p.angle } : {}), ...(p.shape ? { shape: p.shape } : {}) };
   });
 }
 

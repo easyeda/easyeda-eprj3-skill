@@ -8,9 +8,8 @@
     "url": "git+https://github.com/easyeda/easyeda-eprj3-skill.git"
   },
   "scripts": {
-    "test": "node test/smoke.js && node test/pipeline.js && node test/dfm.js && node test/layout-review.js && node test/audit3d.js && node scripts/depcheck.js",
+    "test": "node test/smoke.js && node test/pipeline.js && node test/dfm.js && node test/layout-review.js && node test/pcb-tools.js && node test/audit3d.js && node scripts/depcheck.js",
     "test:pipeline": "node test/pipeline.js",
-    "test:integration": "node workflows/naw-liangshun/05-tests/run-workflow.mjs",
     "test:smoke": "node test/smoke.js",
     "test:dfm": "node test/dfm.js",
     "test:corpus": "node test/corpus.js",

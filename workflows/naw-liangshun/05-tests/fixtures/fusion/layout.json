@@ -1,1 +1,0 @@
-{"schema":"pcb-interactive-suggest/v1","kind":"layout_program","input":{"schema":"pcb-fusion-layout/v1","spec":{"macros":[],"net_classes":{}},"operations":[{"op":"row","refs":["B","C"],"args":[["B","C"],{"start":[450,350],"pitch":150,"dir":"right","angle":0}],"reason":"Align synthetic service members on a shared baseline"}]}}

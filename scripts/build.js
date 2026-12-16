@@ -241,7 +241,9 @@ function makeLibrary(project, design) {
           x: Number(p.x) || 0,
           y: Number(p.y) || 0,
           w: Number(p.width) || 20,
-          h: Number(p.height) || 20
+          h: Number(p.height) || 20,
+          angle: Number(p.padAngle ?? p.angle) || 0,
+          shape: p.padType || p.shape
         }));
         const b = fp.fullBBox || fp.bodyBBox || null;
         footprintCache.set(key, {
@@ -597,6 +599,12 @@ function main() {
   const { placements, blocks, routed } = Layout.schematic(design, lib);
   const pcbLayout = doPcb ? Layout.pcb(design, lib) : null;
   const pcbMode = pcbLayout?.mode ?? null;
+  const layoutReview = doPcb && design.pcbSpec.review
+    ? require('./lib/layout-review').review(design, Layout.geometry(design, lib, true)) : null;
+  if (layoutReview?.errors) {
+    for (const finding of layoutReview.findings.filter(f => f.level === 'error')) console.error('layout review ' + finding.code + ': ' + finding.msg);
+    die('declared PCB placement/routing relations failed before project output; correct pcb.review or the authored geometry');
+  }
   const usesClient = placements.some((p) => p.part.libraryEntry);
   const clientBuild = !rehearsal && usesClient;
   if (opts.plan && usesClient) {
@@ -1064,6 +1072,11 @@ function main() {
     generatedAt: new Date().toISOString(),
     issues: routed.issues
   };
+  if (layoutReview) {
+    report.layoutReview = layoutReview;
+    report.pcb.tools = { candidatesReviewed: true, writtenByCandidateTools: false, status: 'DECLARATIVE_RELATIONS_REVIEWED',
+      limitations: ['The JS candidate API does not mutate geometry.', 'Client DRC and manufacturing checks remain separate.'] };
+  }
   if (schDrcResult) {
     const vs = schDrcResult.violations || [];
     report.schDrc = {
