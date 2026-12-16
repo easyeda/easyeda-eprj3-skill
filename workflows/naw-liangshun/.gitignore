@@ -1,0 +1,12 @@
+# C 专用忽略规则（改编自 A 的 .gitignore）
+# A 的 runtime/ 规则会连带忽略 02-pcb-generator/assets/runtime 源码，这里改为仅锚定仓库根
+/runtime/
+/output/
+/work/
+__pycache__/
+*.pyc
+node_modules/
+.DS_Store
+Thumbs.db
+/.tmp/
+*.tmp

@@ -1,0 +1,89 @@
+{
+  "name": "two-channel-divider-filter",
+  "description": "两路独立0–5V分压与RC低通，面向高阻读取的设计生成验证网络",
+  "project": {
+    "friendlyName": "wei-two-channel-filter",
+    "slug": "wei-two-channel-filter",
+    "description": "Independent two-channel voltage divider and RC filter"
+  },
+  "components": [
+    {
+      "ref": "R1",
+      "part": "0603WAF1002T5E",
+      "lcsc": "C25804",
+      "value": "10kΩ"
+    },
+    {
+      "ref": "R2",
+      "part": "0603WAF1002T5E",
+      "lcsc": "C25804",
+      "value": "10kΩ"
+    },
+    {
+      "ref": "R3",
+      "part": "0603WAF1002T5E",
+      "lcsc": "C25804",
+      "value": "10kΩ"
+    },
+    {
+      "ref": "R4",
+      "part": "0603WAF1002T5E",
+      "lcsc": "C25804",
+      "value": "10kΩ"
+    },
+    {
+      "ref": "C1",
+      "part": "CC0603KRX7R9BB104",
+      "lcsc": "C14663",
+      "value": "100nF"
+    },
+    {
+      "ref": "C2",
+      "part": "CC0603KRX7R9BB104",
+      "lcsc": "C14663",
+      "value": "100nF"
+    }
+  ],
+  "nets": [
+    {
+      "name": "VIN_A",
+      "pins": [
+        "R1.1"
+      ],
+      "exactNet": "VIN_A"
+    },
+    {
+      "name": "OUT_A",
+      "pins": [
+        "R1.2",
+        "R2.1",
+        "C1.1"
+      ]
+    },
+    {
+      "name": "VIN_B",
+      "pins": [
+        "R3.1"
+      ],
+      "exactNet": "VIN_B"
+    },
+    {
+      "name": "OUT_B",
+      "pins": [
+        "R3.2",
+        "R4.1",
+        "C2.1"
+      ]
+    },
+    {
+      "name": "GND",
+      "pins": [
+        "R2.2",
+        "R4.2",
+        "C1.2",
+        "C2.2"
+      ],
+      "exactNet": "GND"
+    }
+  ]
+}

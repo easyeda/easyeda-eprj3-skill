@@ -1,0 +1,353 @@
+{
+  "meta": {
+    "name": "PCB布线质量规则",
+    "version": "1.2",
+    "date": "2026-10-04",
+    "owner": "数据审计员（t18 汇总，依据 t16 数据审计 + t17 视觉审计双证）",
+    "status": "运行交付版；原生DRC和质量门禁按工程分别记录",
+    "targetProject": "工程设计包与结构化电路输入；网络清单和路径由项目设计配置指定",
+    "decisionSource": "已确认的布线质量要求（2026-10-04）；交付口径见06-docs/运行与验收.md",
+    "relationship": "本文件是《clearance-rules.json》（间距/物理量权威值）之上的【布线质量门禁】层；与 06-docs/18 落地要求衔接，冲突时：clearance-rules.json（DRC 硬值）> 本文件（质量门禁）> 排版风格规范（观感）。本文件收紧处（R1 差分禁直角）仅限差分网络，不改变 06-docs/18 §1② 已裁定的全板“45°/90° 正交、禁锐角”基线。",
+    "evidenceBase": [
+      "reports/pcb-audit-2026-10-03/data-findings.md / data-findings.json / audit-metrics.json（t16 数据级，纯文本解析 epcb2）",
+      "reports/pcb-audit-2026-10-03/visual-findings.md（t17 视觉级，EDA 真渲染截图+像素/连通域分析）",
+      "reports/pcb-audit-2026-10-03/PCB质量审计报告.md（t18 汇总裁决）",
+      "06-docs/18-嘉立创PCB设计规则核对.md（既有决策基线）",
+      "design-rules-json/clearance-rules.json（用户导出权威值）"
+    ]
+  },
+  "rules": [
+    {
+      "id": "R1",
+      "key": "diffpair-corner-angle",
+      "title": "差分对走线角度：45° 拐线（内角 135°）优先，禁 90° 直角与锐角",
+      "severity": "high",
+      "scope": {
+        "appliesTo": "输入显式提供 differentialNets 或 differentialPairs 时启用；未提供时不适用",
+        "nets": [],
+        "pairs": []
+      },
+      "requirement": {
+        "bendAngleDeg": "135±2（45° 拐线）",
+        "forbidden": [
+          "90±2（直角）",
+          "<88（锐角）",
+          "0~2（退化折返）"
+        ],
+        "symmetry": "成对两线在同一位置以同一方向拐弯/换层，避免单边拐折产生 skew",
+        "metrics": {
+          "right90Max": 0,
+          "acuteMax": 0,
+          "bend45RatioMin": 1
+        }
+      },
+      "rationale": "用户口述①点名差分直角问题并要求 45° 拐线优先、禁直角锐角（t16 任务书原话口径）；差分对承载 USB 高速信号，直角拐弯=阻抗突变+反射，且两线不对称拐折直接破坏对内等长/等距。t16 实测差分 12 网直角 1009 处、45° 拐线仅 21 处；t17 实测 42 拐点中 37 个 90°、45° 为 0——双证一致。为何收紧到“差分禁直角”而全板仍允许 90°：06-docs/18 §1② 的“45°/90° 正交、禁锐角”是全板基线（正交布线器输出特性，对普通信号的低速边沿可接受）；差分对是阻抗敏感网络，直角的影响在对内被放大（两线路径差异→模态转换），且用户明确只对差分提出角度诉求，故仅对差分网收紧为“禁直角、禁锐角、45° 优先”。",
+      "evidence": "t16 audit-metrics.json corners.diffNets（逐网直角/45°/锐角计数）；t17 visual-findings.md V-4 + visual-06/07/08/08b 四张差分特写截图",
+      "acceptanceCommand": "node reports/pcb-audit-2026-10-03/tools/audit-pcb.mjs  # 读 audit-metrics.json corners.diffNets：right90=0 且 acute=0；另在 scripts/pcb-route-quality.mjs 增加 diffCorner 门禁于生成落盘前自检"
+    },
+    {
+      "id": "R2",
+      "key": "board-corner-style",
+      "title": "全板拐角风格：45° 优先，允许必要 90°，禁锐角（维持 06-docs/18 既有基线）",
+      "severity": "medium",
+      "scope": {
+        "appliesTo": "全部非差分走线",
+        "excludes": "R1 差分网络（从严执行 R1）"
+      },
+      "requirement": {
+        "preferred": "45° 拐线（内角 135°）",
+        "allowed": "90° 正交拐角（仅在 45° 化代价过高处保留）",
+        "forbidden": [
+          "<88° 锐角",
+          "裸露连续锐角（蚀刻酸角风险）"
+        ],
+        "metrics": {
+          "acuteMax": 0,
+          "right90RatioMax": 0.3,
+          "note": "右角占比目标 ≤30%（现状 82.9%），作为趋势指标非硬门禁，硬门禁=acute 0"
+        }
+      },
+      "rationale": "06-docs/18 §1② 已裁定全板布线用 45°/90° 正交、禁锐角（锐角→蚀刻酸角残留为最实际制造风险；直角对普通信号影响可接受但不优）。t16 实测全板直角 9286/11201 拐点（82.9%）、锐角 15 处（退化折返）；t17 实测有转折拐角中直角占 81%（329/406）——双证一致。本条不改变既有决策，仅把“45° 优先”量化为可跟踪指标。",
+      "evidence": "t16 corners.total/rightAngleSamples；t17 V-6（329/406=81%）",
+      "acceptanceCommand": "node reports/pcb-audit-2026-10-03/tools/audit-pcb.mjs  # corners.total.acute=0；right90 比例入统计跟踪"
+    },
+    {
+      "id": "R3",
+      "key": "power-track-width-classes",
+      "title": "电源网络线宽分级（按载流加粗）",
+      "severity": "high",
+      "scope": {
+        "appliesTo": "电源轨/开关节点网络清单（显式列出，禁止按正则猜测）"
+      },
+      "requirement": {
+        "unit": "mil（1oz 铜）",
+        "neckDown": {
+          "allowed": true,
+          "confirmation": "2026-10-04 用户：按照推荐处理，以无 DRC 报错、PCB 效果良好为准。",
+          "scope": "仅细间距焊盘的必要出口，离开拥挤区立即恢复所属等级宽度；不能把普通长线登记为收颈",
+          "minWidthMil": 5,
+          "maxLengthMil": 39.3700787401575,
+          "lengthLimitBasis": "本轮工程实现限制为每个焊盘出口累计不超过1mm，超出时改道而不自动豁免",
+          "evidence": "每处记录焊盘、实际线宽、累计收颈长度和恢复主干的位置；仍须实际 DRC 零错误"
+        },
+        "classes": [
+          {
+            "class": "A 主干电源（≥2A 路径/USB 供电/DCDC 输入输出）",
+            "minWidthMil": 20,
+            "nets": [
+              "+5V",
+              "VBUS0",
+              "VBUS1",
+              "VCC_12V",
+              "VCC_5V",
+              "LDO_IN",
+              "LDOA_OUT"
+            ],
+            "note": "原件实测 8~20mil（中位 15）；VBUS/VCC_5V/VCC_12V 为 USB/DCDC 大电流路径"
+          },
+          {
+            "class": "B 电源轨（板级 3.3V/1.8V/1.2V/1.5V/0.9V/2.5V/模拟）",
+            "minWidthMil": 10,
+            "nets": [
+              "3V3",
+              "1V8",
+              "1V2",
+              "1V5",
+              "0V9",
+              "2V5",
+              "AVCC",
+              "HPVCC"
+            ],
+            "note": "≥安全间距规则默认线宽 0.254mm=10mil"
+          },
+          {
+            "class": "C 地网络",
+            "minWidthMil": 10,
+            "nets": [
+              "GND"
+            ],
+            "note": "回流主体=Inner1 平面（见 R6）；表层/底层 GND 线仅作连接线，≥10mil 且优先短直"
+          },
+          {
+            "class": "D 开关节点（DCDC SW）",
+            "minWidthMil": 20,
+            "nets": [
+              "LX1",
+              "LX2",
+              "LX3"
+            ],
+            "note": "原件实测 20mil；开关电流尖峰路径"
+          },
+          {
+            "class": "E 信号",
+            "minWidthMil": 5,
+            "nets": "其余全部（含 PWR_EN/FB1-3/VRA1-2/CH347F_VIO 等控制与反馈信号；CH347F_VIO 若用户裁定为电源轨则移入 B 类）",
+            "note": "安全间距规则 min 0.127mm=5mil；现状 5~6mil 合规"
+          }
+        ],
+        "currentPerNetMil": {
+          "+5V": "5~5",
+          "3V3": "5~5",
+          "GND": "5~5",
+          "VBUS0": "5~5",
+          "VBUS1": "5~5",
+          "VCC_12V": "5~5",
+          "VCC_5V": "5~5",
+          "LDO_IN": "5~5",
+          "LDOA_OUT": "5~5",
+          "0V9": "5~5",
+          "1V8": "5~5",
+          "1V2": "5~5",
+          "1V5": "5~5",
+          "2V5": "5~5",
+          "AVCC": "6~6",
+          "HPVCC": "6~6",
+          "LX1": "6~6",
+          "LX2": "5~5",
+          "LX3": "6~6"
+        }
+      },
+      "rationale": "用户口述②（高压/大电流击穿担忧）双证成立：t16 逐网统计电源轨 16 网 5~6mil 与信号同细，原件对照电源 8~20mil（中位 15）、LX 20mil；t17 线宽直方图 +5V 573 段/3V3 590 段/VBUS0 551 段全 5mil、LX 仅 5~6mil。分级阈值依据：①原件实测（8/15/20mil 三档）②安全间距规则线宽默认 0.254mm=10mil（B 类下限）③1oz 铜经验载流（5mil≈0.3A、10mil≈0.7A、20mil≈1.5A，IPC-2221 量级估算——**为经验估算，最终按实际电流与温升复核**）。",
+      "evidence": "t16 widths.table（本板逐网）+ widths.summary（原件 power 8~20/switch 20~20/signal 5.99~20）；t17 V-5 线宽直方图 + visual-09/10/10b 特写",
+      "acceptanceCommand": "node reports/pcb-audit-2026-10-03/tools/audit-pcb.mjs  # widths.table 每网 min≥其类别下限；同时净空门禁仍须 0 违例（加粗后余量 4.66~6.2mil 会被吃掉，需同步改道）"
+    },
+    {
+      "id": "R4",
+      "key": "pad-center-endpoint-gate",
+      "title": "焊盘中心端点硬门禁（含拐点出盘、端点不出盘）",
+      "severity": "high",
+      "scope": {
+        "appliesTo": "全部已联网多引脚焊盘；AixProbe基线为509个需布线盘",
+        "excludes": "无网和设计网表中的单引脚网；数量必须由当前设计输入产生"
+      },
+      "requirement": {
+        "anchor": "每个需布线焊盘至少一个同网线端点与盘心距离 ≤0.05mil",
+        "bendsInPad": 0,
+        "centerJunctionAllowed": true,
+        "bendDefinition": "按实际旋转焊盘形状检查非共线节点；距同网盘心≤0.05mil的汇合允许，严格包含盘心的旧计数另行保留",
+        "endpointsOutsidePadShape": 0,
+        "offCenterTerminations": 0,
+        "note": "06-docs/18 §1①/§2.3：中心端点与物理连通分别验收，边缘重叠不能替代中心要求"
+      },
+      "rationale": "用户口述③经双审计裁决为【部分成立】：连接层面不成立（t16：509/509 需布线盘均有 ≤0.5mil 中心锚点，其中 454 ≤0.05mil；t17：452/452 SMD+57/57 THT 精确居中，与 t16 一致），但走线行为层面成立（t16：2641 处拐点落在自家盘内、363 处落盘端点不锚盘心（最坏 F1.2 73.2mil）、44 处端点在盘形外）——用户观感“线没连到焊盘中心”来自盘内拐折/盘缘落线，而非实际断连（真正断路是 R6 相关的 6 个单盘网）。因此本条把既有“中心端点”要求升级为硬门禁并补两条：拐点禁止入盘、端点禁止出盘。",
+      "evidence": "t16 endpoints（offCenterBins/worst/padCenterStats/noEndpointByNet）；t17 V-8 + visual-11/12/13/15（线进盘特写居中）",
+      "acceptanceCommand": "node reports/pcb-audit-2026-10-03/tools/audit-pcb.mjs  # endpoints.class.padOffCenter(非交点)=0、padOutside=0、padCenterStats.zero=509；生成侧门禁加在 scripts/pcb-route-quality.mjs finishPadConnections 之后落盘之前"
+    },
+    {
+      "id": "R5",
+      "key": "teardrop-coverage",
+      "title": "原生泪滴要求：线-孔/线-盘交界全覆盖",
+      "severity": "low",
+      "scope": {
+        "appliesTo": "全部走线与过孔/焊盘的交界"
+      },
+      "requirement": {
+        "type": "原生泪滴实体（TEARDROP 记录，非画线模拟）",
+        "coverageTarget": "线-孔交界 100%、落盘端点 100%",
+        "planeOnlyViaExemption": "2026-10-04 用户确认：仅实际走线交界必须有泪滴；没有走线交界、仅连接 GND 平面的缝合孔不计入缺失数。",
+        "equalOrWiderExemption": "线宽不小于该交界方向的实际铜截面时可记NOT_APPLICABLE，必须保存旋转形状、方向、截面宽度与线宽的几何证明；缺尺寸不可判定为不适用",
+        "spaceExemptionAllowed": false,
+        "coverageMeasurement": "逐实际适用线-孔/线-盘交界检查原生TEARDROP的盘/孔及LINE引用、网络和层；适用覆盖100%。所有交界旧计数及全孔统计单列，不覆盖旧报告。缺原生ID/尺寸/读回为NOT_VERIFIED",
+        "current": "TEARDROP 366 条存在（t17 逐层：Top121/Bottom169/Inner2 63/Inner1 13）；但按孔口径仅 238/433 过孔带泪滴，缺 195（t16）",
+        "note": "06-docs/18 §1② 已裁定泪滴是焊盘/过孔交界的过渡加固（增强连接、减应力），不是角度补救——角度问题按 R1/R2 修，不得以泪滴代替"
+      },
+      "rationale": "用户原话“走不了就加泪滴”经 06-docs/18 修正为交界加固用法；双审计互补：存在性 OK（366 处）、覆盖率不足（238/433 孔）。泪滴同时有利于大电流路径（R3 加粗后交界应力集中点）。",
+      "evidence": "t16 extras.teardropCoverage；t17 通过项“泪滴 366 处”",
+      "acceptanceCommand": "node reports/pcb-audit-2026-10-03/tools/audit-pcb.mjs  # 原全孔计数留档；实际交界覆盖检查待实现，须逐交界无缺失，排除没有走线交界的 GND 平面缝合孔"
+    },
+    {
+      "id": "R6",
+      "key": "gnd-plane-fill-gate",
+      "title": "四层 GND 实际填充、连接与隔离域硬门禁",
+      "severity": "blocker",
+      "scope": {
+        "appliesTo": "Top(1)、Bottom(2)、Inner1(15)、Inner2(16)及全局连接性；隔离输入域禁止跨主地铺铜"
+      },
+      "requirement": {
+        "pourFill": "POUR 记录必须伴随引擎重算后的 POURED/FILL 填充数据（本工程现状 POUR=1/POURED=0/FILL(层15)=0；原件 POUR=4/POURED=10）",
+        "requiredLayers": [
+          1,
+          2,
+          15,
+          16
+        ],
+        "referenceLayer": 15,
+        "islandsAllowed": false,
+        "isolation": "四层主GND铜区避开设计包给出的输入隔离边界；不能合并隔离回路",
+        "verification": "逐层原生填充存在且已连接、无孤岛，Inner1连续主参考；冷开后实际DRC0及视觉回归，缺失证据不得仅凭POUR边框通过",
+        "stitching": "GND 缝合孔阵列（06-docs/18 §1④）",
+        "drc": "PCB DRC Connection Error=0、Netlist Error=0（用户零错误门禁，原件 2 错误仅对照）",
+        "singlePadNets": "6 个单焊盘网（BT_RSTN/UART1_TX/UART1_RX/UART1_RTS/UART1_CTS/JTAG_TRST）必须与原理图网表口径对齐后消除 Netlist Error（单引脚网不布线属预期，但网表必须一致）"
+      },
+      "rationale": "t17 V-1/V-2 实测：严格 DRC GND Connection Error×146 + 飞线层 56 段飞线 + Inner1 铺铜只有边框未填充（内层视图近乎空白），推定为 146 条连接错误根因；t16 文件级直方图印证主文档 POUR=1 且无 POURED/FILL 记录，且 t16 发现 24 处 GND 悬空短截与此自洽。这是当前零错误门禁的头号阻塞项。",
+      "evidence": "t17 V-1/V-2 + visual-04/18 + 严格 DRC 输出；t16 counts（POUR/POURED/FILL）+ extras.dangling",
+      "acceptanceCommand": "node scripts/p2-replicate.mjs && node scripts/p2-verify.mjs  # A4=PCB DRC 0 error 且 Q-ground-plane fillCount>0；铺铜重算后冷开复核"
+    },
+    {
+      "id": "R7",
+      "key": "equal-length-groups",
+      "title": "等长组长度差容差",
+      "severity": "medium",
+      "scope": {
+        "appliesTo": "输入显式提供 equalLengthGroups 时启用；未提供时不适用"
+      },
+      "requirement": {
+        "toleranceMil": 10,
+        "toleranceSource": "clearance-rules.json Differential Pair.differentailPairLenTolerMax=0.254mm=10mil（如引擎另有 NET_LENGTH 规则以引擎为准）",
+        "pathDefinition": "由设计输入提供每组等长路径的 net/source/target；通用工作流不保存具体工程的等长网络和器件位号",
+        "groups": []
+      },
+      "rationale": "等长约束属于具体接口设计输入，不能写入通用规则。",
+      "evidence": "输入 equalLengthGroups",
+      "acceptanceCommand": "仅在输入提供 equalLengthGroups 时运行 node scripts/pcb-path-length.mjs <输入.json> ..."
+    },
+    {
+      "id": "R8",
+      "key": "copper-hygiene",
+      "title": "铜箔数据卫生：零悬空、零重复、零空记录",
+      "severity": "low",
+      "scope": {
+        "appliesTo": "生成器输出的全部 LINE/VIA/记录"
+      },
+      "requirement": {
+        "danglingEndpoints": 0,
+        "duplicateSegments": 0,
+        "collinearOverlapPairs": 0,
+        "emptyBodyRecords": 0,
+        "recordScope": "活跃实体；每个type/id最后记录为空表示原生删除历史，另列原始计数/ID/ticket，不能复活被删旧记录或忽略未解析载荷",
+        "current": "悬空 24 处、完全重复 28 条、共线重叠 257 对、空载荷记录 10 条"
+      },
+      "rationale": "t16 F05/F06/F10 实测；重复/悬空铜是蚀刻不均、天线效应与歧义来源，空记录是生成器数据完整性缺陷。与功能正确性无关但影响制造质量与可审计性。",
+      "evidence": "t16 extras.zeroLen/dangling/dupSegs/overlap + counts.emptyBody",
+      "acceptanceCommand": "node scripts/pcb-quality-verify.mjs <主PCB文档> <报告.json> [冷开读回.json]  # 活跃实体零悬空、重复、冗余搭接、空载荷；原生删除历史与旧口径另列"
+    },
+    {
+      "id": "R9",
+      "key": "diffpair-main-channel",
+      "title": "差分主通道同宽、等距、成对拐弯及换层",
+      "severity": "high",
+      "scope": {
+        "appliesTo": "设计配置中的差分对主通道；AixProbe为R1列出的6对",
+        "exceptions": "逐段标明焊盘扇出和必要等长补偿，附起止点、原因及真实几何；不得全网豁免"
+      },
+      "requirement": {
+        "edgeGapTargetMil": 8,
+        "maxDeviationMil": 0.5,
+        "minEdgeGapMil": 8,
+        "sameWidth": true,
+        "pairedTurns": true,
+        "sameViaCount": true,
+        "sameLayerSequence": true
+      },
+      "rationale": "用户批准差分美观与平行通道要求；8mil目标及0.5mil偏差为项目质量要求，最小间距仍受安全间距规则约束，不能以目标偏差放宽DRC",
+      "evidence": "逐通道分段、宽度、实际边缘间距、拐点对应、过孔及层序读回；冷开DRC与差分截图",
+      "acceptanceCommand": "node scripts/pcb-quality-verify.mjs <主PCB文档> <报告.json> [冷开读回.json]  # 全部项目差分主通道可测且通过；缺通道证据NOT_VERIFIED"
+    },
+    {
+      "id": "R10",
+      "key": "purposeful-routing",
+      "title": "禁止无用途绕行、折返和短桩",
+      "severity": "medium",
+      "scope": {
+        "appliesTo": "全部活跃走线"
+      },
+      "requirement": {
+        "unnecessaryBacktracksMax": 0,
+        "unnecessaryStubsMax": 0,
+        "unnecessaryLoopsMax": 0,
+        "allowedReasons": [
+          "真实障碍避让",
+          "必要换层",
+          "最少等长补偿"
+        ],
+        "evidence": "逐段保存障碍或路径补偿依据；先优化拓扑/短线，不以任意绕行增加长度"
+      },
+      "rationale": "用户批准禁绕行并允许有依据的必要避障和最少等长补偿，不能把等长失败改成路径豁免",
+      "evidence": "实际连通路径、分支及回路复算，必要绕行记录，视觉回归",
+      "acceptanceCommand": "node scripts/pcb-quality-verify.mjs <主PCB文档> <报告.json> [冷开读回.json]  # 非必要折返、悬空短桩及回路零违规，必要补偿有证据"
+    },
+    {
+      "id": "R11",
+      "key": "ordered-routing-channels",
+      "title": "差分及 SDIO 有序平行通道",
+      "severity": "medium",
+      "scope": {
+        "appliesTo": "项目差分主通道及SDIO完整路径；普通网络采用短而清楚的功能路径"
+      },
+      "requirement": {
+        "channelOrderSwapsMax": 0,
+        "avoidableCrossingsMax": 0,
+        "mandatoryExceptions": "必要避障、换层、引脚扇出及最少等长补偿逐段留证，通道约束不得破坏真实电气连接"
+      },
+      "rationale": "用户批准工程师视角布置、差分美观及平行通道；通道顺序与例外来自设计配置，通用生成逻辑不锁定AixProbe位号",
+      "evidence": "通道分组和顺序、同层交叉与层序读回、差分及SDIO渲染截图；R1/R7/R9仍分别硬验收",
+      "acceptanceCommand": "node scripts/pcb-quality-verify.mjs <主PCB文档> <报告.json> [冷开读回.json]  # 有序通道证据全，违规零；尚未实现的检查NOT_VERIFIED"
+    }
+  ],
+  "verification": {
+    "dataLevel": "node scripts/pcb-audit.mjs <候选主PCB文档>（恢复原生保存后的ATTR属性，历史审计四项计算保持一致）；R7另用pcb-path-length.mjs按完整路径复算",
+    "engineLevel": "node scripts/p2-replicate.mjs && node scripts/p2-verify.mjs（真实冷开 + 引擎 DRC，A4 零错误门禁）",
+    "visualLevel": "t17 视觉审查脚本口径（截图+像素/连通域），回归时抽查差分/电源/线进盘机位",
+    "readOnlyDiscipline": "参考工程及已有交付工程只读，保存逐文件前后sha256；仅新建自有候选可生成并由CLI保存。用户会话不修改"
+  }
+}

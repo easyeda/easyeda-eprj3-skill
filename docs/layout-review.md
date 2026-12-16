@@ -61,3 +61,6 @@ findings** — existing projects behave exactly as before.
   this check.
 - **No auto-layout.** Nothing here writes `pcb.place`; the fix is always an edit
   to the design file.
+
+The complete candidate and incremental execution workflow is documented in
+[Naw + LiangShun](naw-liangshun.md). This command remains an independent declaration checker.

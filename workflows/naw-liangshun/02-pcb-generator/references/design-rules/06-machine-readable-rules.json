@@ -1,0 +1,934 @@
+{
+  "schema": "eda-design-rules/1.0",
+  "generatedAt": "2026-10-13",
+  "fab": "JLC",
+  "units": "mm",
+  "disclaimer": "本表是规则资料（供脚本/agent 取值），不是本机验证结论。唯一结论来源是嘉立创原生 DRC 与 evidence/runs/<工程>/receipt.json。丝印的 S1–S7 与摆放的 C1–C9/X1–X8 有权威出处；丝印的 S8–S13（位号外移/不填充中心）属装配可读性工程实践，标准原文在付费标准 IPC-7351/IPC-A-610 中，本机未包含。",
+  "sources": [
+    {
+      "name": "easyeda-api-skill",
+      "repo": "https://github.com/easyeda/easyeda-api-skill",
+      "commit": "0bc8e2c2b43b6734c9586d4482e05e2d9943fe2b",
+      "file": "format/pcb/rule.md"
+    },
+    {
+      "name": "eext-jlc-order-dfm-checker",
+      "repo": "https://github.com/easyeda/eext-jlc-order-dfm-checker",
+      "commit": "afd538786d510f537ad4fa47c6329e6a99dc7625",
+      "file": "src/dfm/standards.ts"
+    },
+    {
+      "name": "kicad-druid-capabilities",
+      "repo": "https://github.com/Cimos/kicad-druid",
+      "commit": "8af046d6a1839320a360a4b6790ac11eb27a78ae",
+      "file": "capabilities/JLCPCB.toml"
+    },
+    {
+      "name": "KiCad-DesignRules",
+      "repo": "https://github.com/labtroll/KiCad-DesignRules",
+      "commit": "9203afefd301e531d37842ddc7ed9c03006c3ea9",
+      "file": "JLCPCB/JLCPCB.kicad_dru"
+    },
+    {
+      "name": "jlcpcb-design-rules-stackups",
+      "repo": "https://github.com/ayberkozgur/jlcpcb-design-rules-stackups",
+      "commit": "668069d5d316068e86e8497e96425a15b59bb8cc",
+      "file": "design-rules/altium/*.RUL"
+    },
+    {
+      "name": "eext-design-rule-generator",
+      "repo": "https://github.com/easyeda/eext-design-rule-generator",
+      "commit": "2cf9635b335bf8c15cd046a1c2cf08f8b9118f88",
+      "file": "iframe/stackups.json"
+    },
+    {
+      "name": "espressif-hardware-design-guidelines",
+      "repo": "https://github.com/espressif/esp-hardware-design-guidelines",
+      "file": "06-docs/zh_CN/{pcb-layout-design,schematic-checklist}.rst + shared/pcb-power-layout-*.inc"
+    },
+    {
+      "name": "kicad-klc",
+      "repo": "https://github.com/KiCad/kicad-library-utils",
+      "file": "pcb/rules/{F5_1,F5_4,klc_constants}.py"
+    },
+    {
+      "name": "nextpcb-manufacturing-rules",
+      "repo": "https://github.com/Huaqiu-Electronics/NextPCB-Manufacturing-Rules",
+      "file": "README.md"
+    },
+    {
+      "what": "地阔星 STM32F103C8T6 开发板（工程师实测板，2 层 35 器件）",
+      "url": "sample-project:stm32f103c8t6-devboard",
+      "date": "2026-10-14",
+      "type": "工程实践"
+    }
+  ],
+  "schematic": {
+    "drc": {
+      "api": "eda.sch_Drc.check(strict, userInterface, includeVerboseError)",
+      "severityLevels": [
+        "fatalError",
+        "error",
+        "warn"
+      ],
+      "verdictRule": {
+        "passed": "0 违例",
+        "tolerated": "仅 SHOWDANDLING（悬空）类 warn，且逐引脚网表验收全过",
+        "failed": "其它情况"
+      }
+    },
+    "electricalGates": [
+      {
+        "id": "E1",
+        "rule": "连通性签名 100% 与目标网表全等（不比 $ 自动网名）",
+        "severity": "hard"
+      },
+      {
+        "id": "E2",
+        "rule": "导线端点落在引脚端点/连接点，禁只搭边",
+        "severity": "hard"
+      },
+      {
+        "id": "E3",
+        "rule": "禁止跨网端点压线（T 型误连）",
+        "severity": "hard"
+      },
+      {
+        "id": "E4",
+        "rule": "原理图 DRC error=0，warn 如实记录",
+        "severity": "hard"
+      },
+      {
+        "id": "E5",
+        "rule": "两次独立跑网表 sha256 相同",
+        "severity": "hard"
+      },
+      {
+        "id": "E6",
+        "rule": "跨页网络必须带 Global Net Name 且逐 pin 一致",
+        "severity": "hard"
+      }
+    ],
+    "units": {
+      "u": "10mil=0.254mm",
+      "pageA3": "1653x1169u",
+      "grid": "5u"
+    },
+    "wire": {
+      "orthogonalPct": 100,
+      "maxLineTotal_u": 600,
+      "maxLinePageWidthPct": 40,
+      "maxSegment_u": 450,
+      "maxSegmentsPerGroup": 4,
+      "zeroLengthSegments": 0
+    },
+    "layout": {
+      "gridSnap": "5u",
+      "pageMarginMin_u": 25,
+      "pageMarginRecommended_u": 60,
+      "pageWidthUsagePct": [
+        60,
+        95
+      ],
+      "blockClusterMax_u": 80,
+      "sameGroupMedianSpacing_u": [
+        40,
+        60
+      ],
+      "nearestNeighborMin_u": 20
+    },
+    "netlabel": {
+      "blockInternalMax_u": 80,
+      "crossBlockTrigger_u": 200,
+      "charset": "^[A-Z0-9_]+$",
+      "voltageStyle": "3V3/1V8/0V9",
+      "densityMinPerPart": 0.5,
+      "namingByPurpose": {
+        "power": "电压值直写（3V3/1V8/5V/VBAT）",
+        "ground": "GND；分区地 AGND/PGND",
+        "differentialPair": "同前缀 + _P/_N（USB_DP/USB_DM）",
+        "bus": "功能前缀 + 位号（SPI1_MOSI/I2C0_SDA/DDR_DQ0）",
+        "control": "功能_方向，低有效加 _N（EN_3V3/RESET_N/CS_FLASH_N）",
+        "clock": "CLK_ + 源/频率（CLK_26M/MCLK）"
+      },
+      "forbidden": [
+        "中文",
+        "点号电压写法(3.3V)",
+        "同名跨页写法不一致"
+      ]
+    },
+    "moduleLayout": {
+      "basis": [
+        "功能",
+        "电源域",
+        "信号类型"
+      ],
+      "rules": [
+        {
+          "id": "M0.1",
+          "rule": "一页一主功能域，放不下就分页"
+        },
+        {
+          "id": "M0.2",
+          "rule": "每模块一个主控器件居中，外围围绕"
+        },
+        {
+          "id": "M0.3",
+          "rule": "信号流左→右（输入/电源入口在左，输出在右）"
+        },
+        {
+          "id": "M0.4",
+          "rule": "电源模块靠近被供电模块；去耦电容画在电源引脚旁，不集中堆角落"
+        },
+        {
+          "id": "M0.5",
+          "rule": "跨模块连接优先用网络标签，禁长线横穿整页（单线跨页比 ≤30%）"
+        },
+        {
+          "id": "M0.6",
+          "rule": "一对一信号可直连；总线/多负载信号一律标签化"
+        },
+        {
+          "id": "M0.7",
+          "rule": "预留跳线/0Ω/测试点放所属模块内"
+        }
+      ],
+      "reference": "Espressif 原理图检查清单按模块分章（电源→上电时序→时钟→射频→UART→Strapping→GPIO→ADC）"
+    },
+    "engineerPractice": {
+      "source": "工程实践（地阔星板实测反推，2026-10-14）",
+      "modulePartitionRects": true,
+      "moduleTitleText": true,
+      "signalFlowLeftToRight": true,
+      "netLabelRatioMin": 0.8,
+      "autoNetRatioMax": 0.15,
+      "decouplingGroupedBlock": true,
+      "titleBlockFilled": true
+    },
+    "topology": {
+      "oneWireOneNet": true,
+      "maxNetsPerWire": 1,
+      "maxSegmentsPerWireGroup": 8,
+      "emptyPadNetMax": 5,
+      "pageWireTotalMax_u": 5500,
+      "maxSegment_u": 450,
+      "netLabelRatioMin": 0.1,
+      "netLabelRatioMax": 0.85,
+      "autoNetRatioMax": 0.15,
+      "evidence": "ma04 反例：单 wire 249 段 / 承载 12 个网名；导线总长 26840u（上限 5500u 的 4.9 倍）；最长单段 970u（上限 450u）",
+      "netLabelRatioEvidence": "2026-10-16 连线纪律改造：下限 0.1 拦「零标签全悬空」（ma04=0 仍被拦）；上限 0.85 拦「每脚一签不画线」（旧 AD834 实测 77 脚 77 签=1.0；新纪律 AD834=0.65、555=0.41；工程师基准板 0.83 仍通过）",
+      "maxSegmentsPerWireGroupEvidence": "地阔星真板最长单组 6 段 → 取 8 留余量；ma04 为 249 段仍被拦",
+      "emptyPadNetMaxEvidence": "地阔星真板 3 个空网络焊盘（多为机械/测试点）→ 取 5；ma04 为 33 个仍被拦"
+    }
+  },
+  "pcb": {
+    "traceWidthSpacingByCopperOz": [
+      {
+        "copperOz": 1,
+        "outerWidth": 0.1,
+        "outerSpacing": 0.1,
+        "innerWidthMultilayer": 0.09,
+        "innerSpacingMultilayer": 0.09
+      },
+      {
+        "copperOz": 2,
+        "outerWidth": 0.16,
+        "outerSpacing": 0.16,
+        "innerWidthMultilayer": 0.15,
+        "innerSpacingMultilayer": 0.15
+      },
+      {
+        "copperOz": 2.5,
+        "outerWidth": 0.2,
+        "outerSpacing": 0.2
+      },
+      {
+        "copperOz": 3.5,
+        "outerWidth": 0.25,
+        "outerSpacing": 0.25
+      },
+      {
+        "copperOz": 4.5,
+        "outerWidth": 0.3,
+        "outerSpacing": 0.3
+      },
+      {
+        "copperOz": 5,
+        "outerWidth": 0.35,
+        "outerSpacing": 0.35
+      },
+      {
+        "copperOz": 6,
+        "outerWidth": 0.45,
+        "outerSpacing": 0.45
+      }
+    ],
+    "holes": {
+      "drillMin": 0.15,
+      "drillMax": 6.3,
+      "viaHole": 0.15,
+      "viaAnnularMin": 0.05,
+      "smallViaThreshold": 0.3,
+      "smallViaDiameterForNoSurcharge": 0.45,
+      "pthAnnularMin": 0.15,
+      "pthAnnularMin2Layer": 0.18,
+      "npthHoleMin": 0.5,
+      "npthAnnularMin": 0.45,
+      "castellatedMin": 0.5,
+      "platedSlotMin2Layer": 0.5,
+      "platedSlotMinMultilayer": 0.35,
+      "nonPlatedSlotMin": 1,
+      "blindBuriedAllowed": false
+    },
+    "clearances": {
+      "viaToTrace": 0.2,
+      "pthToTrace": 0.28,
+      "pthToTraceInner": 0.3,
+      "npthToTrace": 0.2,
+      "npthToCopper": 0.2,
+      "padToTrace": 0.2,
+      "bgaPadToTrace": 0.1,
+      "padToLine": 0.1,
+      "edgeRouted": 0.2,
+      "edgeRoutedConservative": 0.3,
+      "holeToHole": 0.3,
+      "solderMaskExpansion": 0.0508,
+      "pasteMaskExpansion": 0
+    },
+    "silkscreen": {
+      "textThicknessMin": 0.15,
+      "textHeightMin": 1,
+      "textHeightMinFab": 0.8,
+      "silkToPadMin": 0.15,
+      "lineWidthNominal": 0.12,
+      "lineWidthAllowed": [
+        0.1,
+        0.12,
+        0.15
+      ],
+      "mustNotIntersectPads": true,
+      "elementsMustNotOverlap": true,
+      "designatorMustBeOnSilkscreen": true,
+      "designatorOutsideBody": true,
+      "mustNotFillComponentCenter": true,
+      "keepOut": [
+        "焊盘",
+        "过孔",
+        "测试点",
+        "金手指",
+        "裸露铜"
+      ],
+      "sources": {
+        "hard": [
+          "kicad-klc F5_1/F5_4/klc_constants",
+          "jlc capabilities",
+          "jlc dfm item18"
+        ],
+        "practice": [
+          "IPC-7351 Legend/Marking (paywalled, not bundled)"
+        ]
+      }
+    },
+    "placement": {
+      "source": "espressif/esp-hardware-design-guidelines 06-docs/zh_CN/pcb-layout-design.rst + shared/pcb-power-layout-*.inc",
+      "decoupling": [
+        {
+          "id": "C1",
+          "rule": "所有去耦电容靠近对应电源管脚放置"
+        },
+        {
+          "id": "C2",
+          "rule": "去耦电容接地管脚靠近打地孔，保证短返回路径"
+        },
+        {
+          "id": "C3",
+          "rule": "电源进芯片前加 10µF（可搭 0.1/1µF）"
+        },
+        {
+          "id": "C4",
+          "rule": "入口后星形分支，减少电源管脚间耦合"
+        },
+        {
+          "id": "C5",
+          "rule": "射频电源管脚单独加 10µF 并就近加 CLC/LC 滤波"
+        },
+        {
+          "id": "C6",
+          "rule": "除 10µF 外滤波器推荐 0201 封装以便更靠近管脚"
+        },
+        {
+          "id": "C7",
+          "rule": "芯片下方地焊盘至少 9 个地孔"
+        },
+        {
+          "id": "C8",
+          "rule": "ESD 保护管靠近电源端口"
+        },
+        {
+          "id": "C9",
+          "rule": "主干电源 ≥25mil（按芯片 20–35），模拟电源 ≥20mil，其他分支 10mil"
+        }
+      ],
+      "crystal": [
+        {
+          "id": "X1",
+          "rule": "晶振离芯片时钟管脚的最小间距（mm）",
+          "gapMmByTarget": {
+            "esp32": 2.7,
+            "esp32s2": 2,
+            "esp32s3": 2,
+            "esp32c3": 2,
+            "esp32c2": 2,
+            "esp32c5": 2.4,
+            "esp32c6": 2.4,
+            "esp32c61": 2.4,
+            "esp32h2": 1.8,
+            "esp32s31": 1.7
+          },
+          "defaultMm": 2
+        },
+        {
+          "id": "X2",
+          "rule": "晶振走线包地 + 周围密集地孔屏蔽"
+        },
+        {
+          "id": "X3",
+          "rule": "晶振时钟走线不可打孔换层"
+        },
+        {
+          "id": "X4",
+          "rule": "晶振串联元器件靠近芯片放置"
+        },
+        {
+          "id": "X5",
+          "rule": "对地调节电容贴晶振左右两侧，不可直接接串联元件，电容地焊盘靠近晶振地焊盘"
+        },
+        {
+          "id": "X6",
+          "rule": "晶振下方不走高频数字信号（最好不走任何信号线）"
+        },
+        {
+          "id": "X7",
+          "rule": "晶振周围禁放磁感应器件（大电感等）"
+        },
+        {
+          "id": "X8",
+          "rule": "时钟走线两侧电源过孔尽量远离，两侧尽可能包地"
+        }
+      ],
+      "general": [
+        {
+          "id": "P1",
+          "rule": "先摆放后布线：就近器件先固定"
+        },
+        {
+          "id": "P2",
+          "rule": "芯片/晶振/射频下方完整地平面"
+        },
+        {
+          "id": "P3",
+          "rule": "按模块就近：连接器靠板边、保护器件靠接口、大功率分散散热"
+        },
+        {
+          "id": "P4",
+          "rule": "模拟数字分区，敏感模拟远离开关电源与高速时钟"
+        },
+        {
+          "id": "P5",
+          "rule": "摆放问题不要指望布线补救"
+        }
+      ],
+      "autoChecked": false,
+      "note": "本工作流的自动检查器里没有距离类摆放检查（scripts/ 只有布线/铜箔类），这些规则只能人工评审；不得因未报错视为通过。"
+    },
+    "channelRouting": {
+      "source": "assets/runtime/design-rules-json/pcb-routing-quality-rules.json R9/R10/R11（运行交付版布线质量门禁）",
+      "policy": "2026-10-13 用户确认：无自动检查器的子项在门禁里一律 NOT_VERIFIED，不得折算 PASS；已实现子项违例即 FAIL。",
+      "diffPairMainChannel": {
+        "ruleId": "R9",
+        "requirements": {
+          "edgeGapTargetMil": 8,
+          "maxDeviationMil": 0.5,
+          "minEdgeGapMil": 8,
+          "sameWidth": true,
+          "pairedTurns": true,
+          "sameViaCount": true,
+          "sameLayerSequence": true
+        },
+        "autoChecked": {
+          "sameWidth": true,
+          "edgeGapMinMilFullSample": true,
+          "pairedTurns": true,
+          "sameViaCount": false,
+          "sameLayerSequence": false
+        },
+        "gateCeiling": "NOT_VERIFIED（sameViaCount/sameLayerSequence 无自动检查器；已实现子项全过也只能 NOT_VERIFIED，违例即 FAIL）",
+        "checker": "assets/runtime/scripts/pcb-channel-quality.mjs（经 pcb-quality-verify.mjs 汇入门禁）"
+      },
+      "purposefulRouting": {
+        "ruleId": "R10",
+        "requirements": {
+          "unnecessaryBacktracksMax": 0,
+          "unnecessaryStubsMax": 0,
+          "unnecessaryLoopsMax": 0
+        },
+        "autoChecked": {
+          "unnecessaryStubs": true,
+          "unnecessaryBacktracks": true,
+          "unnecessaryLoops": false
+        },
+        "gateCeiling": "NOT_VERIFIED（同网回环无自动检查器；悬空短截/折返为 0 也只能 NOT_VERIFIED，违例即 FAIL）"
+      },
+      "orderedChannels": {
+        "ruleId": "R11",
+        "requirements": {
+          "channelOrderSwapsMax": 0,
+          "avoidableCrossingsMax": 0
+        },
+        "autoChecked": {
+          "avoidableCrossings": true,
+          "channelOrderSwaps": false
+        },
+        "gateCeiling": "NOT_VERIFIED（channelOrderSwaps 无自动检查器；同层交越为 0 也只能 NOT_VERIFIED，违例即 FAIL）"
+      },
+      "autoChecked": false,
+      "note": "通道/差分三条（R9/R10/R11）均含无自动检查器的子项，自动门禁上限为 NOT_VERIFIED；通道级证明（可避让分析、逐对过孔数/层序读回、通道顺序）只能人工评审，不得因未报错视为通过。"
+    },
+    "smdPadMin": 0.125,
+    "smdPadRecommended": [
+      0.25,
+      0.25
+    ],
+    "ruleFileFormat": {
+      "entries": [
+        "RULE_TEMPLATE",
+        "RULE",
+        "RULE_SELECTOR"
+      ],
+      "ruleState": {
+        "0": "normal",
+        "1": "default",
+        "2": "disabled"
+      },
+      "selectorOrder": {
+        "component": 0,
+        "footprint": 1,
+        "region": 2,
+        "netToNet": 3,
+        "net": 4,
+        "layer": 5
+      },
+      "selectorKinds": [
+        "NET_CLASS",
+        "NET",
+        "LAYER",
+        "REGION",
+        "FOOTPRINT",
+        "COMPONENT",
+        "POUR",
+        "DIFF_PAIR",
+        "EQ_LEN_GRP"
+      ]
+    },
+    "drcApi": {
+      "check": "eda.pcb_Drc.check(strict, userInterface, includeVerboseError)",
+      "realtime": [
+        "startRealTimeDrc",
+        "stopRealTimeDrc",
+        "getRealTimeDrcStatus"
+      ],
+      "netClass": [
+        "createNetClass",
+        "addNetToNetClass",
+        "removeNetFromNetClass",
+        "modifyNetClassName",
+        "deleteNetClass",
+        "getAllNetClasses"
+      ],
+      "diffPair": [
+        "createDifferentialPair",
+        "modifyDifferentialPairPositiveNet",
+        "modifyDifferentialPairNegativeNet",
+        "deleteDifferentialPair",
+        "getAllDifferentialPairs"
+      ],
+      "equalLengthGroup": [
+        "createEqualLengthNetGroup",
+        "addNetToEqualLengthNetGroup",
+        "removeNetFromEqualLengthNetGroup",
+        "deleteEqualLengthNetGroup",
+        "getAllEqualLengthNetGroups"
+      ],
+      "padPairGroup": [
+        "createPadPairGroup",
+        "addPadPairToPadPairGroup",
+        "getPadPairGroupMinWireLength",
+        "getAllPadPairGroups"
+      ],
+      "region": [
+        "getRegionRules",
+        "overwriteRegionRules"
+      ],
+      "ruleConfiguration": [
+        "getAllRuleConfigurations",
+        "getRuleConfiguration",
+        "saveRuleConfiguration",
+        "setAsDefaultRuleConfiguration",
+        "renameRuleConfiguration",
+        "deleteRuleConfiguration",
+        "overwriteCurrentRuleConfiguration",
+        "getCurrentRuleConfigurationName"
+      ]
+    },
+    "engineerPractice": {
+      "source": "工程实践（地阔星 STM32F103C8T6 实测板反推，2026-10-14，非标准原文）",
+      "checker": "assets/runtime/scripts/pcb-engineer-quality.mjs（19 项/百分制，退出码可当门禁）",
+      "routing": {
+        "microSegmentUnder0p1mmMaxPct": 10,
+        "microStepUnder0p02mmMaxPct": 1,
+        "avgSegmentLenMinMm": 1.5,
+        "corner45MinPct": 80,
+        "sharpZigzagDeg135MaxPct": 1,
+        "signalWidthMinMil": 8,
+        "powerTrunkWidthMinMil": 20,
+        "viaSpecCountMax": 2,
+        "gndStitchPerCm2Min": 3,
+        "gndStitchNearestNeighborMedianMmMax": 2,
+        "teardropCoveragePctMin": 100,
+        "trackToEdgeRecommendedMm": 1,
+        "routingAreaInsetFromEdgeMmMax": 1,
+        "diffPair": {
+          "sameWidth": true,
+          "sameViaCount": true,
+          "skewMaxMm": 0.2,
+          "widthUseRuleDefault": true
+        },
+        "equalLengthGroupMustBeRealOrDeleted": true
+      },
+      "copper": {
+        "gndPourBothSides": true,
+        "pourType": "SOLID",
+        "padConnectionGndPower": "DIRECT",
+        "emptySelectorCountMax": 0,
+        "coverageMinPct": 60,
+        "islandCountMax": 0,
+        "createAfterRouting": true,
+        "createAfterRoutingEvidence": "先建 POUR 会把 autoRouting keep 模式堵到 9/12 布通率（历史固定工程验证记录（已归档））",
+        "gndByPourNotTrace": true,
+        "gndTraceMaxPct": 0,
+        "gndTraceMetricMode": "required",
+        "gndTraceMetricNote": "2026-10-22 P0：默认 pour-only，普通地线为零；显式改为走线接地的项目单独声明。",
+        "gndTraceRuleEvidence": "用户要求 GND 不连普通走线，用铺铜连接；由最终原生 LINE 和绑定冷开 DRC 验收。",
+        "signalRouteBeforePour": true,
+        "signalRouteBeforePourEvidence": "先布信号（GND 不占道）→ 再建 GND 铺铜 → 最后 rebuild 填充并复核连通性",
+        "gndFanoutMode": "disabled-by-default",
+        "gndFanoutMaxLengthMil": 39.37,
+        "gndFanoutWidthMil": 10,
+        "gndFanoutRuleEvidence": "默认禁用自动短线扇出；有端点/长度/净空验证器前不接受例外。",
+        "defaultCornerStyle": "DEGREE_45",
+        "teardropFallback": "filled-polygon",
+        "teardropFallbackEvidence": "官方 API 无 TEARDROP 创建接口；用同网络实心填充多边形在线-孔/线-盘交界补铜，作为可制造的泪滴等效实体。"
+      },
+      "placement": {
+        "decouplingBackSidePreferred": true,
+        "decouplingPadToPinMaxMm": 3.5,
+        "capGroundToViaMaxMm": 3.5,
+        "powerChainInline": true,
+        "localPowerPour": true,
+        "crystalPinDistanceMm": [
+          2,
+          10
+        ],
+        "crystalLoadCapMaxMm": 3.6,
+        "mainOscViasMax": 0,
+        "connectorEdgeMm": [
+          2.2,
+          5.5
+        ],
+        "controlsEdgeMmMin": 7
+      },
+      "silkscreen": {
+        "designatorUniformMm": 1.14,
+        "designatorStrokeMm": 0.152,
+        "designatorPadClearanceMmMin": 0.3,
+        "largeBodyInsideAllowed": true,
+        "pinFunctionLabelsOnConnectors": true,
+        "fontSizeTierMil": {
+          "default": 45,
+          "interface": 60,
+          "boardName": 80
+        }
+      }
+    },
+    "antiPatterns": [
+      {
+        "id": "AP1",
+        "name": "一根导线串多个网络",
+        "severity": "hard",
+        "evidence": "ma04 S1.esch2：2 条 WIRE，其中 1 条含 249 段、承载 12 个不同网名",
+        "rule": "一根 wire 只承载一个网络，段数 ≤8；跨模块连接改用网络标签"
+      },
+      {
+        "id": "AP2",
+        "name": "GND 用实体走线代替铺铜",
+        "severity": "hard",
+        "evidence": "ma04 PCB：GND 走线 79 段、POUR 0 / POURED 0；地阔星 POUR 4 / POURED 4",
+        "rule": "GND 一律用铺铜连通；每铜层建 POUR 并 rebuild 出非空填充"
+      },
+      {
+        "id": "AP3",
+        "name": "电源线未加粗",
+        "severity": "hard",
+        "evidence": "ma04：GND/3V3/P5V 全部 9.78mil，与信号线同宽；地阔星电源 20~30mil",
+        "rule": "电源主干 ≥20mil，按域分档；布线器必须从规则表读线宽，不得恒定值"
+      },
+      {
+        "id": "AP4",
+        "name": "无泪滴",
+        "severity": "hard",
+        "evidence": "ma04：TEARDROP 0；地阔星 161",
+        "rule": "线-孔、线-盘交界补泪滴，覆盖率 ≥95%"
+      },
+      {
+        "id": "AP5",
+        "name": "超微段堆积",
+        "severity": "hard",
+        "evidence": "ma04：<0.02mm 微段占 14.9%（阈值 <1%，工程师板 0）",
+        "rule": "布线输出做共线合并 + 网格吸附；超微段 <1%"
+      },
+      {
+        "id": "AP6",
+        "name": "无丝印文字",
+        "severity": "hard",
+        "evidence": "ma04：STRING 0 条；地阔星 96 条",
+        "rule": "接口名 / 电源名 / 板名必须有功能丝印"
+      },
+      {
+        "id": "AP7",
+        "name": "规则选择器全空绑定",
+        "severity": "hard",
+        "evidence": "ma04：RULE_SELECTOR 108 条全部空绑定；地阔星 53 条逐网络真绑定",
+        "rule": "空 selector 数 = 0，每条规则必须绑到具体网络"
+      },
+      {
+        "id": "AP8",
+        "name": "空网络焊盘",
+        "severity": "hard",
+        "evidence": "ma04：121 个焊盘中 33 个 padNet=\"\"（地阔星 3 个）→ 触发 Netlist Error",
+        "rule": "空网络焊盘 ≤5（工程师板 3 个）；布线前逐个焊盘赋网络"
+      },
+      {
+        "id": "AP9",
+        "name": "走线贴板边",
+        "severity": "hard",
+        "evidence": "ma04：0.32mm（嘉立创下限 0.3mm，只差 0.02mm）；地阔星 0.98mm",
+        "rule": "走线到板边净距 ≥0.5mm，推荐 1.0mm"
+      },
+      {
+        "id": "AP10",
+        "name": "GND 缝合孔缺失",
+        "severity": "hard",
+        "evidence": "ma04：0 孔/cm²；地阔星 4.3 孔/cm²",
+        "rule": "GND 缝合孔 ≥3 孔/cm²，最近邻中位 ≤2.0mm"
+      }
+    ]
+  },
+  "manufacturing": {
+    "materials": {
+      "FR4": {
+        "layers": [
+          1,
+          64
+        ],
+        "minSize": [
+          3,
+          3
+        ],
+        "maxSizeByLayers": {
+          "1": [
+            606,
+            510
+          ],
+          "2": [
+            670,
+            600
+          ],
+          "4": [
+            663,
+            593
+          ],
+          "6+": [
+            656,
+            586
+          ]
+        },
+        "thickness": [
+          0.4,
+          4.8
+        ],
+        "outerCopperOz": [
+          1,
+          2,
+          2.5,
+          3.5,
+          4.5,
+          5,
+          6
+        ],
+        "outerCopperOzWhen3Plus": [
+          1,
+          2
+        ],
+        "innerCopperOz": [
+          0.5,
+          1,
+          2
+        ],
+        "viaTypes": [
+          "through"
+        ]
+      },
+      "HDI": {
+        "layers": [
+          4,
+          32
+        ],
+        "minSize": [
+          5,
+          5
+        ],
+        "maxSize": [
+          576,
+          469
+        ],
+        "thickness": [
+          0.5,
+          2.4
+        ],
+        "viaTypes": [
+          "through",
+          "blind"
+        ],
+        "blindHole": [
+          0.075,
+          0.15
+        ],
+        "buriedHole": [
+          0.15,
+          0.55
+        ],
+        "traceWidth": 0.075,
+        "traceSpacing": 0.075
+      },
+      "highFrequency": {
+        "layers": [
+          2,
+          2
+        ],
+        "minSize": [
+          3,
+          3
+        ],
+        "maxSize": [
+          590,
+          438
+        ],
+        "thicknessValues": [
+          0.51,
+          0.76,
+          1.52
+        ],
+        "note": "PTFE(铁氟龙) 最小钻孔 0.3mm"
+      },
+      "aluminum": {
+        "layers": [
+          1,
+          1
+        ],
+        "minSize": [
+          5,
+          5
+        ],
+        "maxSize": [
+          602,
+          506
+        ],
+        "thicknessValues": [
+          0.8,
+          1,
+          1.2,
+          1.6
+        ],
+        "hole": [
+          0.65,
+          6.3
+        ],
+        "minPadOuter": 1.05
+      },
+      "copper": {
+        "layers": [
+          1,
+          2
+        ],
+        "minSize": [
+          5,
+          5
+        ],
+        "maxSize": [
+          480,
+          286
+        ],
+        "thicknessValues": [
+          1,
+          1.2,
+          1.6
+        ],
+        "hole2Layer": [
+          0.3,
+          6.3
+        ],
+        "hole1Layer": [
+          1,
+          6.3
+        ],
+        "minPadOuter": 0.7
+      }
+    },
+    "smt": {
+      "standards": [
+        "economy",
+        "standard"
+      ],
+      "eiaPackages": [
+        "01005",
+        "0201",
+        "0402",
+        "0603",
+        "0805",
+        "1206"
+      ],
+      "detailIn": "raw/jlc__dfm-standards.ts"
+    }
+  },
+  "stackups": {
+    "source": "easyeda/eext-design-rule-generator iframe/stackups.json",
+    "totalTemplates": 4864,
+    "layerRange": [
+      2,
+      64
+    ],
+    "fieldMeaning": {
+      "code": "嘉立创叠层代号",
+      "layers": "层数",
+      "thickness": "成品板厚 mm",
+      "innerOz": "内层铜厚 oz",
+      "outerOz": "外层铜厚 oz",
+      "materials[].d": "介质厚度 mm",
+      "materials[].er": "介电常数",
+      "materials[].top/bottom": "上下铜厚",
+      "materials[].rcTop/rcBottom": "粗糙度"
+    },
+    "consumedByWorkflow": false,
+    "note": "工作流尚未引用此叠层库；使用前需自行按层数/板厚/铜厚筛选。"
+  }
+}

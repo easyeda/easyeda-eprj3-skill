@@ -60,6 +60,21 @@ function padRect(pad, place) {
   return rotatedBox({ x1: pad.at[0] - hw, x2: pad.at[0] + hw, y1: pad.at[1] - hh, y2: pad.at[1] + hh }, place);
 }
 
+function padPolygon(pad, place) {
+  const hw = pad.width / 2, hh = pad.height / 2;
+  return [[-hw,-hh],[hw,-hh],[hw,hh],[-hw,hh]].map(([u,v]) => {
+    const p = G.rotate(pad.at[0]+u,pad.at[1]+v,place[2] || 0);
+    return {x:place[0]+p.x,y:place[1]+p.y};
+  });
+}
+function polygonDistance(a,b) {
+  const edges = ps => ps.map((p,i) => ({x1:p.x,y1:p.y,x2:ps[(i+1)%ps.length].x,y2:ps[(i+1)%ps.length].y}));
+  const ea=edges(a),eb=edges(b);
+  const inside=(p,ps)=>{let hit=false;for(let i=0,j=ps.length-1;i<ps.length;j=i++){const u=ps[i],v=ps[j];if((u.y>p.y)!==(v.y>p.y)&&p.x<(v.x-u.x)*(p.y-u.y)/(v.y-u.y)+u.x)hit=!hit;}return hit;};
+  if(inside(a[0],b)||inside(b[0],a)||ea.some(e=>eb.some(f=>G.segsIntersect(e,f,true))))return 0;
+  return Math.min(...a.flatMap(p=>eb.map(e=>G.pointSegDist(p,e))),...b.flatMap(p=>ea.map(e=>G.pointSegDist(p,e))));
+}
+
 function rectDistance(a, b) {
   return Math.hypot(Math.max(0, a.x1 - b.x2, b.x1 - a.x2), Math.max(0, a.y1 - b.y2, b.y1 - a.y2));
 }
@@ -98,7 +113,7 @@ function review(design, geometry) {
   const padsOf = (ref) => {
     const f = footprints.get(ref);
     if (!f || !place[ref]) return null;
-    return (f.pads || []).map((p) => ({ num: String(p.num), net: p.net || null, rect: padRect(p, place[ref]) }));
+    return (f.pads || []).map((p) => ({ num: String(p.num), net: p.net || null, rect: padRect(p, place[ref]),polygon:padPolygon(p,place[ref]) }));
   };
   const resolvePads = (token) => {
     if (typeof token !== 'string' || !token) return null;
@@ -161,7 +176,11 @@ function review(design, geometry) {
         findings.push(finding('R005', `fixed: ${ref} is not in pcb.place`, 'declare the ref in pcb.place or drop it from pcb.review.fixed', { ref }));
         continue;
       }
-      const differs = [0, 1, 2].some((i) => Math.abs((actual[i] || 0) - (expected[i] || 0)) > 1e-3);
+      if (!Array.isArray(expected) || expected.length !== 3 || !expected.every(Number.isFinite)) {
+        findings.push(finding('R005','fixed placement must contain three finite numbers','correct pcb.review.fixed')); continue;
+      }
+      const differs = [0, 1].some((i) => Math.abs(actual[i] - expected[i]) > 1e-3)
+        || Math.abs((((actual[2]-expected[2])%360)+540)%360-180)>1e-3;
       if (differs) {
         findings.push(finding('R002', `fixed: ${ref} is at [${actual.join(', ')}] but declared [${expected.join(', ')}]`,
           `restore pcb.place.${ref} to [${expected.join(', ')}] or update the declaration`, { ref, actual, expected }));
@@ -181,7 +200,7 @@ function review(design, geometry) {
         continue;
       }
       let distanceMil = Infinity;
-      for (const a of from) for (const b of to) distanceMil = Math.min(distanceMil, rectDistance(a.rect, b.rect));
+      for (const a of from) for (const b of to) distanceMil = Math.min(distanceMil, polygonDistance(a.polygon,b.polygon));
       if (distanceMil > service.maxDistanceMil) {
         findings.push(finding('R003',
           `service ${service.from}→${service.to}: pad-to-pad distance ${distanceMil.toFixed(2)} mil exceeds ${service.maxDistanceMil}`,
@@ -217,7 +236,9 @@ function review(design, geometry) {
   }
 
   for (const pair of (design.expect && Array.isArray(design.expect.pairs) ? design.expect.pairs : [])) {
-    if (!Array.isArray(pair) || pair.length !== 2) continue;
+    if (!Array.isArray(pair) || pair.length !== 2 || pair[0]===pair[1]) {
+      findings.push(finding('R005','a pair needs two distinct nets','correct expect.pairs')); continue;
+    }
     const [a, b] = pair;
     const unknown = [a, b].filter((n) => !netNames.has(n));
     if (unknown.length) {
@@ -241,11 +262,13 @@ function review(design, geometry) {
           `pair ${a}/${b}: authored length skew ${skewMil.toFixed(2)} mil exceeds ${decl.pairMaxSkewMil}`,
           'lengthen the shorter net in pcb.tracks (length matching is not an impedance qualification)', { pair, skewMil }));
       }
+    } else {
+      skipped.push({rule:'R104',reason:'No explicit pairMaxSkewMil; pair skew is NOT_VERIFIED'});
     }
   }
 
   for (const group of (decl && decl.lengthGroups) || []) {
-    if (!group || !Array.isArray(group.nets) || group.nets.length < 2) {
+    if (!group || !Array.isArray(group.nets) || group.nets.length < 2 || new Set(group.nets).size!==group.nets.length) {
       findings.push(finding('R005', 'lengthGroups[] needs a name and at least two nets', 'fix the declaration under pcb.review.lengthGroups'));
       continue;
     }

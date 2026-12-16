@@ -5,6 +5,12 @@ description: Create, edit, and verify EasyEDA Pro / 嘉立创EDA专业版 .eprj3
 
 # EasyEDA Pro eprj3
 
+用户选择 Naw + LiangShun 的完整布局布线工作流时，读取
+[融合工作流入口](workflows/naw-liangshun/skills/pcb-workflow/SKILL.md) 和
+[运行说明](workflows/naw-liangshun/docs/FUSION.md)。该工作流有独立的任务、候选、预算、受控写入和验收，
+使用其 pcb-agent 命令，不把两套写板器串联。下文继续是默认声明式设计流程。
+只检查默认 design.json 的布局意图时，使用 [layout-review](docs/layout-review.md)。
+
 **AI 决定布局，脚本只负责写入与检查；布线优先 AI 显式指定，客户端自动布线与 AI 布线脚本是允许的备选。** 原理图的符号坐标、旋转、连线、标号、电源符号和跨页端口，以及 PCB 的板框、器件位置，均由你明确指定；自动布局仍然禁用。PCB 布线三选一：① `pcb.tracks`/`pcb.vias` 逐段显式指定（首选，可复现）；② `eda.js route` 调用客户端自动布线；③ 你编写布线 JS 脚本（读焊盘/网络信息、自行计算路径，经 `eda.js run` 在客户端执行 `pcb_PrimitiveLine/Via.create`）。无论哪种，写完必须用本地 DRC（routed 模式）和网表比对复核。不要用自写搜索/排版程序替代布局工程判断。
 
 ## 工作流程

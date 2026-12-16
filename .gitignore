@@ -15,3 +15,10 @@ node_modules/
 /tmp/
 # release assets
 /dist/
+workflows/naw-liangshun/.git/
+workflows/naw-liangshun/node_modules/
+workflows/naw-liangshun/.tmp/
+workflows/naw-liangshun/runtime/
+workflows/naw-liangshun/output/
+workflows/naw-liangshun/work/
+workflows/naw-liangshun/.cache/
