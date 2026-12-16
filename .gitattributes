@@ -1,2 +1,0 @@
-# Byte-exact vendored workflow and source manifests must survive checkout.
-workflows/naw-liangshun/** -text

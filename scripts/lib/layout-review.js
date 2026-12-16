@@ -23,6 +23,7 @@
  */
 
 const G = require('./geom');
+const { reviewRelations } = require('./pcb-relations');
 
 const RULES = {
   R001: { level: 'error', text: 'declared row member is off the row baseline' },
@@ -34,7 +35,12 @@ const RULES = {
   R101: { level: 'error', text: 'declared pair net has no authored copper' },
   R102: { level: 'error', text: 'declared length group exceeds its tolerance' },
   R103: { level: 'warn', text: 'declared length group has no authored copper to measure' },
-  R104: { level: 'error', text: 'declared pair exceeds its maximum skew' }
+  R104: { level: 'error', text: 'declared pair exceeds its maximum skew' },
+  R007: { level: 'error', text: 'declared same-net service pad edge gap exceeds locality limit' },
+  R008: { level: 'error', text: 'declared series terminals face away from source or target' },
+  R009: { level: 'error', text: 'declared bus pad order reverses or collapses' },
+  R010: { level: 'error', text: 'declared routing corridor lacks cross-section capacity' },
+  R011: { level: 'error', text: 'component envelopes block a declared routing corridor' }
 };
 
 const PLACEMENT_SCOPE = 'Reviews declared placement intents against resolved geometry; it is not a placement engine and does not prove routability.';
@@ -299,6 +305,8 @@ function review(design, geometry) {
     }
   }
 
+  const relations = reviewRelations(design, geometry);
+  findings.push(...relations.findings); skipped.push(...relations.skipped);
   const errors = findings.filter((f) => f.level === 'error').length;
   const warnings = findings.filter((f) => f.level === 'warn').length;
   return { findings, skipped, errors, warnings, scope: { placement: PLACEMENT_SCOPE, routing: ROUTING_SCOPE } };

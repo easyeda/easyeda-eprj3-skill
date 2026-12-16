@@ -1,9 +1,6 @@
 # EasyEDA Pro eprj3 Skill
 
-本次集成范围、验证结果与维护要求见 [PCB 布局布线工作流集成提交报告](docs/pcb-workflow-integration-report-20261216.md)。
-
-完整的 [Naw + LiangShun 布局布线融合版](workflows/naw-liangshun/docs/FUSION.md)
-位于 `workflows/naw-liangshun/`，包含候选算法、方法论、受控执行和独立回归；根目录默认流程继续保留。
+AI authors the circuit and PCB geometry; the opt-in JavaScript PCB tools compare bounded placement alternatives and propose signal paths through the shared DRC without writing geometry. Path results are incremental against an explicitly reported baseline and do not replace client verification.
 
 从电路定义和 **AI 显式布局布线**生成、编辑和检查嘉立创 EDA 专业版（EasyEDA Pro）`.eprj3` 工程。
 

@@ -297,6 +297,7 @@ function geometry(design, lib, doPcb) {
     const placed = Array.isArray(pos) && pos.length === 3 && pos.every(Number.isFinite) ? P.placedPads(fp, ...pos) : [];
     return { ref: part.id, bbox: fp.bbox, pads: fp.pads.map((p, i) => ({ num: p.num, net: part.pins[p.num] ?? null,
       at: [p.x, p.y], width: p.w, height: p.h, hole: p.hole, layer: p.layer || p.layerId || (p.hole ? 12 : 1),
+      ...(p.angle !== undefined ? { angle: p.angle } : {}), ...(p.shape ? { shape: p.shape } : {}),
       ...(placed[i] ? { boardAt: [placed[i].x, placed[i].y] } : {}) })) };
   }) : [];
   return { units: { pcb: 'mil', schematic: 'sheet units' }, parts, footprints };
