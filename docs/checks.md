@@ -162,6 +162,86 @@ and the DRC-internal names `minTrack` / `edge` are NOT accepted):
 | `minRing` | D010 minimum annular ring | 4 |
 | `minAngle` | D012 minimum bend angle | 45 |
 
+## Sign-off gates — `padcheck.js` / `audit3d.js`
+
+These two gates are deliberately **outside** the client DRC. They cover two
+sign-off holes reported in easyeda-api-skill:
+[#29](https://github.com/easyeda/easyeda-api-skill/issues/29) (same-net pads of
+different components touching/overlapping are not reported) and
+[#30](https://github.com/easyeda/easyeda-api-skill/issues/30) (2D DRC green does
+not mean the 3D bodies do not collide).
+
+```bash
+node scripts/padcheck.js --dir <p> [--pcb <title|file>] [--json] [--strict]
+node scripts/audit3d.js  --dir <p> [--pcb <title|file>] [--out-dir <dir>] [--strict] [--json]
+```
+
+### `padcheck.js` — true-polygon pad/via/hole/mask/body gate
+
+Parses the client-written `.epcb2` directly (no session). It builds real pad,
+via, drill and component-body polygons and checks:
+
+| Code | Level | Meaning |
+| --- | --- | --- |
+| `SAME_NET_OVERLAP` | error | same-net pads of **different components** overlap |
+| `SHORT` | error | different-net pads overlap |
+| `PAD_VIA` | error | via copper overlaps a different-net pad, or gap < 0.15 mm |
+| `HOLE_PAD` / `HOLE_HOLE` | error | drill intersects copper / drill-to-drill < 0.30 mm |
+| `MASK_MERGE` / `MASK_DAM` | error / warn | solder-mask openings merge / dam < 0.10 mm |
+| `BODY` | error | pad or open via under a component body (layer 48) |
+| `EDGE` / `HOLE_EDGE` / `CUTOUT` | error / warn | copper/drill outside or too close to the board outline, or inside/too close to an internal board cutout |
+| `TRACK_CLEAR` | error / warn | different-net track gap < 6 mil / < 0.20 mm |
+| `INTRA` | error / warn | same-component pad gap < 3 mil / < 5 mil |
+
+Run it after layout, after routing, after copper pour, and before Gerber export.
+`--strict` also fails on warnings. This is what catches #29 even when
+`eda.pcb_Drc.check()` returns `[]`.
+
+**Internal cutouts are supported.** Every closed contour on the board-outline
+layer is parsed; the largest is the board outline, the rest are cutouts. Copper
+or a drill inside a cutout is an error, and copper within 0.10 mm / 0.20 mm of a
+cutout edge is an error/warning. This is needed for parts that hang through the
+board (e.g. a relief slot for the 0402 parts on the underside of an ESP32-S3
+SuperMini module).
+
+### `audit3d.js` — 3D component-body collision gate (pure Node)
+
+Asks the client for an OBJ export of the component models
+(`pcb_ManufactureData.get3DFile('…','obj',['Component Model'],'Parts')`). The
+client tessellates STEP *and* OBJ models into that mesh, so one export covers
+every modelled part. Everything after the export runs in Node — no Python, no
+FreeCAD, no external tool.
+
+The merged mesh is welded and split into connected solids, and each solid is
+mapped back to a designator through its component's pad rectangle (closest pad
+rectangle wins, with the component origin and board side as tie-breakers; a
+component may own several solids — body, pins, shield). Then:
+
+- a 3D AABB reject, followed by triangle-pair crossing tests on the exact
+  tessellated meshes;
+- a voxel estimate of the shared volume in the overlap region, so parts that
+  merely touch (zero-volume contact) do not fail the board.
+
+| Code | Level | Meaning |
+| --- | --- | --- |
+| `NO_3D_MODEL` | error | a component has no exported 3D solid (no model bound, or the client could not resolve it) |
+| `INTERSECTION` | error | two component bodies share volume > 0.001 mm³; reports pair + approximate volume |
+| `TOUCH` | warn | bodies intersect but the estimated volume is below the error threshold (usually designed contact) |
+| `HEIGHT` | warn | a part's body does not sit on its board side (gap < −0.05 mm or > 0.8 mm) |
+| `OUT_OF_BOARD` | warn | a part's body extends past the board bounding box |
+| `UNMAPPED` | warn | a standalone solid closer than 4 mm to no component pad rectangle |
+
+`--strict` makes the warnings fail too. Exit codes: 0 passes, 1 the gate fails,
+2 the export or parse could not run. `board.obj`, `components.json` and
+`report.json` are written under `<project>/.tmp/audit3d/` (or `--out-dir`).
+
+The volume is a mesh-voxel estimate (cell 0.04–0.25 mm), so it is reported as
+`~x.xxx mm³`; the pair and the failure decision are exact for the tessellated
+geometry. Coverage is limited to parts with a 3D model — unmodelled parts fail
+as `NO_3D_MODEL` rather than being skipped silently. This is what catches #30.
+It is not a substitute for a full mechanical assembly check (cover, chassis,
+screws); it checks the PCB's own component models.
+
 ## Netlist — `netcheck.js` (schematic ↔ PCB)
 
 `build.js` runs this comparison after every build and stores it in
