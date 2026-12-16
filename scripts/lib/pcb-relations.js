@@ -1,7 +1,7 @@
 'use strict';
 
-// Explicit service endpoints from Naw layout-services; capacity and ordering
-// discipline from the authorized PCB placement/routing skills by LiangShun.
+// Explicit service endpoints, capacity and ordering declarations rewritten from
+// authorized source workflows against this repository's resolved geometry.
 const G = require('./geom');
 const DRC = require('./drc');
 const { need, endpoint, pcbOf, modelOf, sameLayer, ruleOptions, segmentGap, polygonGap } = require('./pcb-model');

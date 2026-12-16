@@ -1,8 +1,8 @@
 'use strict';
 
-/* Relation/row/module candidate discipline adapted from the authorized
- * fable-pcb-layout-v2 work by LiangShun; pad-service and incremental checks
- * follow the Naw workflow. No source CLI, global context or writer is copied.
+/* Relation/row/module candidate discipline adapted from authorized source
+ * workflows; explicit pad-service and incremental checks are rewritten against
+ * this repository's geometry. No source CLI, global context or writer is copied.
  * Explicit candidates only: the AI selects a result and authors pcb.place.
  */
 const crypto = require('node:crypto');

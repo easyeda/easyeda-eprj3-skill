@@ -1,7 +1,7 @@
 'use strict';
 
-// Bounded 45-degree search reimplemented in JS from the authorized pcb-fable
-// grid-routing method. Naw contributes full-candidate rechecks and bend costs.
+// Bounded 45-degree search reimplemented in JS from an authorized grid-routing
+// method. Full-candidate rechecks and bend costs use the shared DRC rules.
 // One new two-terminal signal at a time; no implicit neck-down, rip-up or vias.
 const G = require('./geom');
 const DRC = require('./drc');
