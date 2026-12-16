@@ -17,7 +17,7 @@ const { review, RULES } = require('./lib/layout-review');
 const { parseArgs, printHelp, die } = require('./lib/utils');
 
 const SCHEMA = [
-  { name: 'design', desc: 'design.json file', required: true },
+  { name: 'design', desc: 'design.json file' },
   { name: 'geometry', desc: 'geometry JSON from `build.js --geometry` (default: run it)' },
   { name: 'json', desc: 'machine-readable output', hasValue: false },
   { name: 'strict', desc: 'treat warnings as errors', hasValue: false },
@@ -47,6 +47,7 @@ function main() {
     for (const [code, r] of Object.entries(RULES)) console.log(`${code}  ${r.level.padEnd(5)}  ${r.text}`);
     return;
   }
+  if (!opts.design) die('Missing required option: --design');
   const design = D.readDesign(opts.design);
   const geometry = opts.geometry ? JSON.parse(fs.readFileSync(opts.geometry, 'utf8')) : loadGeometry(opts.design);
   const r = review(design, geometry);

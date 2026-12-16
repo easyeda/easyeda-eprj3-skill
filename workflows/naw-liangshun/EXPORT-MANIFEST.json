@@ -1,0 +1,2806 @@
+{
+  "schema": "pcb-workflow-export/v1",
+  "date": "2026-12-16",
+  "files": [
+    {
+      "path": ".gitattributes",
+      "sha256": "3e0366651af5cb9e5544d1e7f52cf5d8990d1dada6654fe43f47440bf9db8754"
+    },
+    {
+      "path": ".gitignore",
+      "sha256": "b8e880e7ed0fb5cc52597c165930b08405c6f4306ac0614d71165d6ed2d0a950"
+    },
+    {
+      "path": "01-workflow-engine/compile-rules.mjs",
+      "sha256": "dd4e934a3e973dab9999026fbc98b1221e524b847b0bb8fd1dbb50b53921b15e"
+    },
+    {
+      "path": "01-workflow-engine/principles.json",
+      "sha256": "6a6330cc8d8f5fe9e5c22f04e15bf00a80d1fd70c473e837226b6314b154c715"
+    },
+    {
+      "path": "01-workflow-engine/verify.mjs",
+      "sha256": "31f101636716ab21b48a7f16a1ce9b6bbedd077b5e324da945d6424d719455da"
+    },
+    {
+      "path": "02-pcb-generator/WORKFLOW.md",
+      "sha256": "55d975702ec4c9066db6367d3161e8f1e079b33305276d46d7f6588c0251c247"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/design-rules-json/clearance-rules.json",
+      "sha256": "212a6d895dadd2ae271aedb70646fb9eb035e84ba0c6bd242699e1bdb1b13237"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/design-rules-json/merged-rules.json",
+      "sha256": "16847e4c41cf28df17773cfa161b17cc09c5eb060e056ee143af79c5a00aa871"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/design-rules-json/pcb-routing-quality-rules.json",
+      "sha256": "7d55c5b78dd363bfc155ba35328a704718c7bbd2cf722a2862291b2806274f45"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/design-rules-json/schematic-rules.json",
+      "sha256": "c69dd4fd5d078f0b11bceb86a0de5f719bae02a7ed03a489e573e9d8ed8e7d62"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/adopted-electrical.mjs",
+      "sha256": "2038d308866ed3bf1d43b94ba4701121df5ff27a72e9df68c297d11ed2c17e72"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/adopted-input-history.mjs",
+      "sha256": "e9f08d7a0714542702d2e4420c299f16b20e699e56686bdb3b9c3b54c7cdacd1"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/adopted-review.mjs",
+      "sha256": "58cd04d8d875de7bafd5c4b16a489f4b004831e957110ad642c786349759de4a"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/adopted-rework.mjs",
+      "sha256": "9cb24e92c346e1574446c786501e763d26f7f0155fcdddeb9dd07d0228fd7586"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/attached-placement-task.mjs",
+      "sha256": "8103136ab3a63316e68bafa92c7f60b0b44c40d0a8a2104daba8ef7fff65a467"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/attached-placement.mjs",
+      "sha256": "e860c1c5a64cc8430c803bd9670fa1228d632fa685eb325aadcd049642aa2d9e"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/auto-route.mjs",
+      "sha256": "dad1b143255e9e251d6c3c357bd55e82085f101e8c34ef2b63c4513ff11691e5"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/bounded-route-search.mjs",
+      "sha256": "5d27f38c05a21d420878cfd9c119ba5da492c26d2ea3b3c0f386c0e33a6f6a90"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/budget.mjs",
+      "sha256": "cbdcca51ce56967584ddfeeec34a1ca7e2c8cfbe8bec4a2f6fcd3978ef7f2206"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/bundle-meander.mjs",
+      "sha256": "81c49624cf95b6dca44a33ec17eb4b003738d8ba40c70efb3c93fb0adc283d49"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/candidates.mjs",
+      "sha256": "476dc9a14f35483cb4364d12b03937bdf397a4c0a7e7b996c26e85e7a453dbc5"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/code/agent-act.js",
+      "sha256": "39ac17e7c6e92a2f08e786d9f2119fabedaf1c3f09535ee7f98e17ca9e7475ad"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/code/agent-adopted-replace.js",
+      "sha256": "44e7deab55321c1db110a8863ab4a6286b906ac18fc5788dd4e4ec44edf463de"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/code/agent-attached-placement.js",
+      "sha256": "c602cdebba2e3c3fd426094b178978286f9db7eea45c7fc572e010ad1014c7ff"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/code/agent-dispatch-preflight.js",
+      "sha256": "36d5e38045ad5b2b7a816cd201e65e6894ad77845b3776bf0b38901322339cfe"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/code/agent-final-netlists.js",
+      "sha256": "9eab0b32d5f7be37dc89e8c8e43fa6c6f9fecf98515dab8c5e15b7f90c60d49d"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/code/agent-footprint-revision.js",
+      "sha256": "9426894e148035850dc07e4628fcf3b4aed1add217c113dd2496b446d2233fd9"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/code/agent-import.js",
+      "sha256": "ab2fa4762e5e3b791ddd2561a4e699ec7c0f8e3a349c58ac750b60abae10b5cc"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/code/agent-manufacture.js",
+      "sha256": "7a48f28325b8eded1d3547e43de5a58403a8ec2c8c10459e6a24e8844e4035fd"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/code/agent-mechanical-probe.js",
+      "sha256": "ce50819cade7009c0163b9cd992ad57de04510bd5a94ca5419114aa3d9271d28"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/code/agent-observe.js",
+      "sha256": "266ea3ae612d24714769de52cd9f73656b2280e2fcf8b8b524b2bb94a557f709"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/code/agent-restore-protected-lines.js",
+      "sha256": "e900e69a1d429ac29b3a41294286ae5be1f5970289e42647ee62c1949f33d15a"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/code/agent-save.js",
+      "sha256": "23a8a59d3cb9cf0f983ab93d3cc9c750abe62e1ae8bb7976198782bc1e915fae"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/code/agent-source-layout.js",
+      "sha256": "df8e1adeaa60eadae32305077102c181664a394df5741b41a0cf14128c49909b"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/code/agent-source-stackup.js",
+      "sha256": "1d8db62aa4db2e0821fa71908f9083ff32cd044b651b6f63dda553e7d6543568"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/code/agent-text-bounds.js",
+      "sha256": "2e624b6eda0cd14521c248db57bde378a0a1457c3c1d38fd75b0fc4f6d18e155"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/code/agent-undo.js",
+      "sha256": "67afa8c6df07afb39cb550fb1ef5b87911701547db972f475696e1d13c3bcec4"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/code/agent-wait.js",
+      "sha256": "72722b364ba3fd91603c166fde1d22b373f3fe323d7d32e062ffa08aa271e2ac"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/code/gpio-net-rules.js",
+      "sha256": "92b079e8bf6ac2d6d19b7b399e28f502c8012f42a9a5b4bcac277c61db0efc27"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/cold-audit.mjs",
+      "sha256": "75c54558d8955b9a1788b7775b44df5a67480bf4f8fe9ea7d73ce8808574e0a8"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/completion.mjs",
+      "sha256": "f9195278df4e23866f7713b3ef9ecb75e5bd1c05303c824528250caa583a4da8"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/continuation.mjs",
+      "sha256": "3cfb6b1126ae215d7e7f86bfaabd8224661105c0c8584b42c161992015cbe9a5"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/copper-proof.mjs",
+      "sha256": "632673c18eae0862ef4c7cd906b17b9a421f7781aacc179f2b0904cba2522308"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/corridor-capacity.mjs",
+      "sha256": "8d2395062e4212ac2bf5b91144f044e4b2a6ba264bff5f8a895ac48e50d54669"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/designator-lanes.mjs",
+      "sha256": "ef502c7526d8904ae3d0015e3e4d0c95bb2303926a26c973abb7018006ba7f3f"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/designator.mjs",
+      "sha256": "99c42c7f3edab0cea76dc636f0e50922f1c95645a9f8942702a5f7fa1fe14b18"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/diagnostic-repair-branch.mjs",
+      "sha256": "863102f9939daa8205b1a588d21ad9aa639575b57e8335e58fb63590ab2f491c"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/diagnostic-routing.mjs",
+      "sha256": "b4851d1a7d939292b9cb9d53d376aee98f7ba120ec24aa328318c8187081140a"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/diagnostic-thickness-routing.mjs",
+      "sha256": "abdd4fa0bfa6c65a26d3b6308961251479495e0e30af27411529ba61c6577751"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/drc-report.mjs",
+      "sha256": "3d8e01b6de2ed12b7081a49459e58e98790e854eb6881b0695f18d9b5f1503c6"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/executor.mjs",
+      "sha256": "b42adfa9345ca824ed117ff003ad9a29b6a01d39dfad00a1c614d4ef97628b58"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/exits.mjs",
+      "sha256": "da06a45aadc8b3613f0f19334718e09a8fea06a2673f378565f067f3fef639a2"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/fanout-cache.mjs",
+      "sha256": "52f7eef38e5c0a25def88b03b1f2b2cd5c805d9b0f05af9af30fb635a20df895"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/fanout.mjs",
+      "sha256": "71a31223a6c8e4fe199d47b6922683c0d75b7f23bf9b4cf1d17ab208db0641db"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/faults.mjs",
+      "sha256": "24d26c785605dbd2f4e13e73ad706aaa8e34bc8f285e7ed37349bb83ba561b99"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/final-netlist.mjs",
+      "sha256": "526b509790bd9132a474a99aefa76624f9a1dea2f3ac876ee9cbd752dc5c7122"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/finish-authorization.mjs",
+      "sha256": "c69061bfd60f6574f7e4bd755cd8452a983323b06eef69daa63195858de4e143"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/finishing.mjs",
+      "sha256": "272f89f46d6c1cca90a0159367d83c4b48b8071081b6bda60d06c8754865ebe2"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/footprint-revision.mjs",
+      "sha256": "3e382ae52e4f3f578d907d0b8f5baf0f6b81ed7de70b4fe5e1ce292a9d20cf82"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/fusion-layout.mjs",
+      "sha256": "0c6f3e08534f399c8ba3cd39792ab3f9fede3075922dcd34b0b666922824f74b"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/fusion-routing.mjs",
+      "sha256": "e14bb52cb96d020eb1a9b3e9123b59bef7aac321e436e20a943bdb79a7597d9e"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/fusion.mjs",
+      "sha256": "3c839be83f7f87f439220ec8adacac3f73e32ef18314144cd8d2aa4600d93d7f"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/geometry-convention.mjs",
+      "sha256": "b770dce12ba7cd8c28216fa92b94c003951feabfe930cfd5b02bc6656e099290"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/geometry.mjs",
+      "sha256": "d23d8cf0067a40f58c3d8ae5a978cffdaf3adf2f5105de03737ea135fb7ca958"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/gpio-bundle.mjs",
+      "sha256": "c9dee2fe65d86205d91f269ed63e0a146d3d1160bacee3f9327b7e15f00a436e"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/ground-baseline.mjs",
+      "sha256": "4ee950cbb4e7cd7e94a37e51465d68a3721ff7ae8d4eeae9715e096910ddaa7e"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/ground-bridges.mjs",
+      "sha256": "c0f9fa294f15c7fe5b0af867672577f29dac04d5e3f8fa1dae1e5ebd8c1d3b77"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/ground-refresh.mjs",
+      "sha256": "3a61a523328652a553f43e8cb4de3934c03982b91f5309273ede80bd081b7c2c"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/ground-replay.mjs",
+      "sha256": "f6cec8f173ab0d2d340ba3746c145cefaf12251a3c73dab151ebe8c34a4aefa6"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/ground.mjs",
+      "sha256": "b67cc7b5ae2bb8a07f02dfe7c4b2cb0ca7b87496cf224519c02653c07bc69784"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/group-plan.mjs",
+      "sha256": "e2949651093a3c6c6efc77f879e1a564d05ab5c120c5572f488adfdfb775ef06"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/guard.mjs",
+      "sha256": "8673db3c9387f9f397f425de375220206466d498a046d83dc8a70ee95f7d4544"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/impact.mjs",
+      "sha256": "40f5a97791ddf89bd5774b439a3ffda6de95376ad2ca4977d4584f35e5b70490"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/initialization-cold.mjs",
+      "sha256": "0e4bd3a1b6f0adf6f490575aaf5acc49d3ae1e80b1c05e88543a5245351b36bf"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/initialization.mjs",
+      "sha256": "46fc9b37cf4805fcc75c470949c9c5d84c2945285da2e2b4e43afa38e8e59167"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/journal.mjs",
+      "sha256": "66ba10acc8b6e03650e2f9f4e63c98e07c4576201d7e3e27c6e01a81272e7740"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/layout-arrangement.mjs",
+      "sha256": "86bb17dbacf02a07df49ae0d0d49b6135be531be96606992e66b12b763d1279c"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/layout-baseline.mjs",
+      "sha256": "9af1e59595ed390d2e75d477947c508112f8f11888166838dffff2b6341439de"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/layout-requirements.mjs",
+      "sha256": "c00a44476444b7bb0f9958b3aecd4e7625ad91658b9afae06bde95cf4962f352"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/layout-service-plan.mjs",
+      "sha256": "a9adf6d5d0210a5d8462a721af02262137444832c0a0b466946d6dce58ec6428"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/layout.mjs",
+      "sha256": "c3bfa4669abe16ae9d3621967939c6ca3bfeb8204f82efee69d6da245b2f0b7b"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/loaded-source-repair.mjs",
+      "sha256": "18a8f7c73e4378093740b1dfd67d26e68da292824ae204959b471c4a328fb41b"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/local-authorization.mjs",
+      "sha256": "0af7ae69a812e2a40c81a0eacaaed995c86ef7b0e7369963a22696fff2d27e51"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/local-limits.mjs",
+      "sha256": "f9c57c07336344a8b69a2ac3c43a5deb5731a1097fee9d24010d88dddcfa135e"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/local.mjs",
+      "sha256": "dee14e40dd696810c539b208e77a9eaa19542c454bcb80b4cca2bf4117454292"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/manufacturing-files.mjs",
+      "sha256": "571c606f09484e99776854f7431a8dcf684f68bcdbc1e80b1d1e9f2d725bfb5b"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/manufacturing-geometry.mjs",
+      "sha256": "bc49769cc073a8132a14f6167c8b30b3e26c139e0e2407811b709fcbf376c0a1"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/manufacturing.mjs",
+      "sha256": "34db12f10245fcef7982b962ddc5b7efdd4c8dbe104820cefc41e48a56b13511"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/native-dispatch-args.mjs",
+      "sha256": "235c54ace496d771deb2b598860cce87274b4771724a846196ce06b8905cf36e"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/native-dispatch-hash.mjs",
+      "sha256": "11165a80030b959bfdf5b43775415782bba38695d8236c1d6aea1ba8a23bb573"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/native-routing-trial.mjs",
+      "sha256": "331d871296632fb8516c3955a12cdc2d718437c2a2c11fcef52109ee94e0f451"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/observe.mjs",
+      "sha256": "bf127a6bca4d93db280f2acd1dcb3d96612ea2cd58bbd1c129463ca2a781e045"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/pair-constraints.mjs",
+      "sha256": "5bc47ef711508a1c778674ed8ca3b82545d586cec80d12ebc7f2bd0d433612b2"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/placement-only.mjs",
+      "sha256": "5dd26511526afef6426abb929f6e51bd7751ab24e7b8f0b8b85bc3727647f3bd"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/placement-probe.mjs",
+      "sha256": "b85debd5f9c18d827f5f61cd34fb9a166b13a45bb9853536dc40e490654138c0"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/placement-proof.mjs",
+      "sha256": "46704e5a025c453c787ee1153abefcee9dd9c0abac6a25d8e66162ad9bf3e4e5"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/placement-rows.mjs",
+      "sha256": "305d1e2537e6ebd9d0d465f1013e31aab68311167169b60a9e5159e92b36b6bd"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/project-date.mjs",
+      "sha256": "1e817d9b107092775f42254e8d7559a618baaa2ce81b3dd21e36d647a7ac37c7"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/project-manifest.mjs",
+      "sha256": "ce025d8bc55544241ae3ca52dd7f3e2c9823c77ad43304edd68831522403fb81"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/protected-line-restoration.mjs",
+      "sha256": "12e5e9f1f34ff81885f11f2583810808331c671f6f7979a5217cd24858ff8904"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/protocol.mjs",
+      "sha256": "3881626fc2e3ec1801a63da5b77165549b304012c886a577f936973de018cb90"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/readback-refresh.mjs",
+      "sha256": "986b8ce047edd32d1feb22189704e318b1becc2d67655fdb0eac4663c7e2d095"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/reconstruction.mjs",
+      "sha256": "03d113ba57df72e04ceff6248c7b067dcaaf929a8ac9120e0115636c011e138f"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/recovery.mjs",
+      "sha256": "6aa7c220f7217a4d8050346fdff4c8ad9dc9f48428bbe4ca1465f82e533d6698"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/relation-candidates.mjs",
+      "sha256": "35a4c4a0f2bbb6816ce71a9efc4b218429f7bf79bcedc7019b71b9ab6af6722a"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/required-routing.mjs",
+      "sha256": "0118303ea523edb6cb56ae9ec2765fb3ad36553fbbd9f59f73deb3b42a178f44"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/restore.mjs",
+      "sha256": "6620eea751af4ca520e79c118856e3d40a3606b3f563d6d582ed2b5c825f419d"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/review.mjs",
+      "sha256": "477068a79e7cb06e99d594f1c9cb6b94cfbe16010c63ea5b5769348440ab3105"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/roles.mjs",
+      "sha256": "46ae968a31c28f3d4824b559206a860bb49e1df0fff04e2b8e05e335bd24b40e"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/route-style.mjs",
+      "sha256": "0910e239ce29e54d4f61c0278197e2a406295c1a3fc5231f39ba17bcb461cec1"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/routed-source-adoption.mjs",
+      "sha256": "e93eaf741f2cf427ae06af0e89e887ef6a2dcf09a0785021581157c108a1450c"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/routing-input.mjs",
+      "sha256": "7c57217a1388d81c69729438951cb4f932d8edb74b73f0d3a320702ccc189c25"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/routing-quality.mjs",
+      "sha256": "c83e1008354e7663697600c0c477e4c1944c25aa5a3df9b0e6592f782915b47b"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/routing.mjs",
+      "sha256": "5f78a91a71458f613cc896addb3ae1260c2f88688e2cde0131621fb30b173225"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/saved-checkpoint-recovery.mjs",
+      "sha256": "3b7f5f7a4d6f3eee269cbf465280050f9c9431c5aae2affb9eb904cb63d06c6d"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/service-axis.mjs",
+      "sha256": "b36bfad7c00950fc9d3a4f929922d1223ef5e91f89ba0b690ef7ce49abc33373"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/session.mjs",
+      "sha256": "4784b902642f02d4e306b4d628c99f7eb26f31185b2d52891d491d7117c3ae84"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/source-digest.mjs",
+      "sha256": "2e8a6444b1f102d706abdeb98756a3e2c68093f2ec4cea261e70de98f71380e4"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/source-evolution.mjs",
+      "sha256": "d34e82d101048fa3bcc11af56828b7ff92e4cd5ef64fdcb110f2cb2fe742e168"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/stackup-project-source.mjs",
+      "sha256": "6fd120e5c6a2ca02f36a7c95d15bcb37e234c04f69932af192032bd21b12149a"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/stackup-source.mjs",
+      "sha256": "48936685d5d9bfe5e352168034a7143f1bdb461246478ec6df0787f4a36ae96e"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/stages.mjs",
+      "sha256": "1077a4ba4ab30374f25474877987414c9e3f3ba4af1ae45b95bfa384d67dd0b7"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/suggest-actions.mjs",
+      "sha256": "617e488a55af52a661d30c898d951701a43f8a0068a57476c900167c89636b8e"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/suggestion-memory.mjs",
+      "sha256": "5b5c76644412c6be8a67221338c5caa1c52dbc180e1d6f1f8de6738e9d8a954e"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/task.mjs",
+      "sha256": "0a05d8aeea860abd6c6791b0a7bca8bdbc9c2989badc349f08266b282c2249eb"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/undo-proof.mjs",
+      "sha256": "3368db4faee53193c30e55081c4fdad0def522b93102234fa2a3818bf8ddd9f5"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/vendor/js-sha256/LICENSE.txt",
+      "sha256": "0fea2e0cffe72ee17adc25c42e55daf5c87c6e9cd5b3362ee4213890bda0ee7c"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/vendor/js-sha256/README.md",
+      "sha256": "2bb5efe7e346f660e36bdbfda99da15c8f15306cb6800d5262c8302367aab106"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/vendor/js-sha256/sha256.js",
+      "sha256": "2db6c8e554fbee14672368a0d7551a8ddd841ee96c91526eb7987a0179cfc717"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/interactive/versions.mjs",
+      "sha256": "27d5a7dc022b658174738b5d247571287cf3438786508f85a19c44b2badfbae5"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/liangshun/layout/algo/floorplan.js",
+      "sha256": "f51c255e6b5423130db4b90af21c4ea7e9fd9997852b269885b3bf74d8a11c96"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/liangshun/layout/algo/macro_enum.js",
+      "sha256": "c8d50eeb296e1707b66c777e28e8da7a3e42449192bcdaf7cc063a1690607847"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/liangshun/layout/algo/place.js",
+      "sha256": "8b8fa8a5c0587b34d0007a0802636d89427a4547edbd0f63fe5008a0748804d7"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/liangshun/layout/core/ctx.js",
+      "sha256": "a1ad8c99c6561a854b9210bc98af485380a5e37bc04c8c3460405c9f8aef008e"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/liangshun/layout/core/geom.js",
+      "sha256": "bb65b342397e22652753a1aa73eb4cb813d25ca7f670eb2acf64f4b4494aec9e"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/liangshun/layout/core/spec.js",
+      "sha256": "b783e5e250241e35d49d51245390bc28182fb9e046302783bf2cd31e3b4ea147"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/liangshun/routing/router.py",
+      "sha256": "bb58bffbbf5e59c63f940e4b5097a22d15ef5f93f9058b5a17430e1a55b993af"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/liangshun/routing/worker.py",
+      "sha256": "8d704fca376ccf3b9ecb1502fc0c8b451e90833bf63bdb62abb372a8efd94a80"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/_p8-compare-runs.mjs",
+      "sha256": "314dac9a2d4f0c0745a38394eb678770351d2da6da462ef46f025b88400551f4"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/_verify-router.mjs",
+      "sha256": "333ce7546c31060b98be98ed230632c486cda84b564a2187ac9c1167b7c13b1e"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/_verify-seeds.mjs",
+      "sha256": "436f965a1273f42d94f3aa68a84478c5fc35cc2cc425366d1594e8ae5bc106ce"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/fault-test.mjs",
+      "sha256": "1db26cde866a1b336e6967c2c10072963a1e1ff7a11517d79989c540993025bd"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/p2-lib.mjs",
+      "sha256": "0e6b457cd98e8b4b96f6f2ff881946b628cb21c481472d040eea3d99f66d2c56"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/p2-pcbmaze.mjs",
+      "sha256": "ff0d507cb5cdc442f4a5285161a6a3e1c1318e376fe239c39f5fbbbe4201ec38"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-audit-parse.mjs",
+      "sha256": "0b73b5421c2f6e32bc071d8a4803fe8bc775136afb8686313a07c153fc68757b"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-auto-place.mjs",
+      "sha256": "aa6d5ceadae6411b2bc3e53e7cc3a42edb810f22c649e10f203f41fc38c5d75d"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-channel-layout.mjs",
+      "sha256": "53bf5e9a8efe2e4cda0addf3101a731ceb537f0a55630a3e798a39c09b531f8d"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-channel-quality.mjs",
+      "sha256": "c71550e26d456ca6d9548eecfca30fd0c9d6a63adbc841cd60025df609a8dc66"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-connectivity.mjs",
+      "sha256": "1d7e8b78a4de62f673e0c9f48045c92f4530d63d990e8b61b5a9ed269e1dd0b4"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-contact-repair.mjs",
+      "sha256": "1601db0eff5373f2212dc84e704c61e3b99ce73ea846fc38bf3b308d2a0a7b98"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-copper-boundary.mjs",
+      "sha256": "55e38f46153f8a49bc9e62cafd9cfc3aec8d407c132ea3b19dafd7bdb1bf1d59"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-copper-style.mjs",
+      "sha256": "f9f24723521fc51ec72b072dd11e2fe8b44b283c457cd36f8cbaa799f947ba06"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-corner-clean.mjs",
+      "sha256": "82206b7d9fa63333f2290d99d9af54f8f5c4889920a90441605fd225c3607c63"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-corner-repair.mjs",
+      "sha256": "e50dfcac917e0937b85131797ba813571d197bd9d02f0787ad8914eb98c84cad"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-detail-quality.mjs",
+      "sha256": "2251a6eabed101f53f8c15cb0cb075c0611adb90e44a496c2bfb3560047b3111"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-engineer-quality.mjs",
+      "sha256": "accfe2ca77262020401b3dcb39a8f380d0cbf185c625b0671baf53abb9cbeda5"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-fanout-seam.mjs",
+      "sha256": "5e65771ca6fa9a9cde3d0364d3efe7a0ddf0c5747c1a6a5629fe23be79734592"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-finishing-guard.mjs",
+      "sha256": "e3f7291116b2bff97e08416c1be32105d0a7f80bcb2e5821d56d4567356ffc1b"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-footprint-boundary.mjs",
+      "sha256": "ae854aa52473d336b7b0c87e287114e3a4e90446dd1aadb2c3d8001c3d97ddb1"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-footprint-origin.mjs",
+      "sha256": "5bb63fd987c3ff572f97c9e7fd9462de86f6f357c68cbb7afca6b52f817f493d"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-footprint-regions.mjs",
+      "sha256": "9f09228cb3640042e0a8c822a65594dae3f9dd713a440e80c3fa0256aa0c8c99"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-footprint-vias.mjs",
+      "sha256": "5a281b145607dfe4122ac0481d1de7c8a6d8222d967a1db68a521d1c2108c00d"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-freerouting-runner.mjs",
+      "sha256": "9b3525f9c71e30f77eaa9061a6934360886dcd4da75dc090a7578f77dfb92e4c"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-ground-access.mjs",
+      "sha256": "9030585e3b7b6ed5ee6ea37141bf9b474fb4ed4d653edf9fe6a485a152da39e8"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-header-channel.mjs",
+      "sha256": "91323591d9cbf60f643206348c43b08fe68fdfcb931efccd3c778b781f13cc0f"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-hole-repair.mjs",
+      "sha256": "241f2407c90677e04fbd82a6a0e98239dd4fcf084d331796cbea5a535db9d7a0"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-hybrid-route.mjs",
+      "sha256": "92e38ff7cc5e5bff59b0b29d6a91dd65ce738279a3b6aba3c4d14ac32fc134fe"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-hygiene.mjs",
+      "sha256": "ad477a33b9740c71ab885d68198a440dffe102a200bad39ee355d89a3a328456"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-island-repair.mjs",
+      "sha256": "75524cd8c973ccaa63ed746387cdc82c6d0a1e95fc4dbf45a1f29c0460690343"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-junction-entry.mjs",
+      "sha256": "d618fd1a2643ecdb6c32dd4ce34d73a108e6a1d1451816dd881151578c36638e"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-junction-repair.mjs",
+      "sha256": "86221b5b6768dc76acb8fa3a0941a56090b973b2807351b0e5ad6c09183c3041"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-junctions.mjs",
+      "sha256": "92d5f390f3ceeabe5c27ef27c31ba74adb0c3c7ad579a1e0dc675e0347e1e0d5"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-local-repair.mjs",
+      "sha256": "758c9849585fce481be16a6067079e87ff59d2268a7a5b11db3c1119e3dfdd88"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-native-drc.mjs",
+      "sha256": "5573fc953a5b994765fe85d85aada482ace2199cdf53de96059854561de0481c"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-native-exact-copper.mjs",
+      "sha256": "46410eae8bce175b9e11102d598fcaac751843a290ffa6537f8c9b5d9f7bed58"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-native-geometry.mjs",
+      "sha256": "fb3ff95e82204fde8710efec0a3513e527f8dc91a2820eeef5e70c7dfeb3aed8"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-native-pour-neck.mjs",
+      "sha256": "075643597b761d8e904ef8b465f5c0aad4b78f8844f933d8c78981897ac21708"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-neighbour-recovery.mjs",
+      "sha256": "dd48416757648e5fa931ab402b6836f2392392ebd780981bbcb8a56d4c43677e"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-net-diff.mjs",
+      "sha256": "06eaaae7d41891817f6f912845a8958538725d36e6176debbf30da453d76a4cf"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-orthogonal-inset.mjs",
+      "sha256": "d7ccc10e78a7f790c83c8b6a7ab6245be08ab27fcea23a7a8d52418ba5aa1939"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-outward-fanout.mjs",
+      "sha256": "4a9572cde7662a3419c1eca1faa82dc390640366a78cc3c8bcbcb30872313fe7"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-overlap-repair.mjs",
+      "sha256": "84bfc4e21912eae2f25e68defada8eb26f7302e88c815a3c42b28ce16b67bc8d"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-pad-axis.mjs",
+      "sha256": "b8f9e13d3ba9b0102f9d5334a659de1239486ab67ca81f4bceb9cec44f6e02e9"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-pad-exit-repair.mjs",
+      "sha256": "99bc210cad3dae8fe7cf37263fd93c78817c568421de5aa3742f0aa441eadb39"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-pad-style.mjs",
+      "sha256": "03d9e3ed1ed8990dab235f495d97fbf10aa2a854f8a7519eea4cfdab2f063a3d"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-path-length.mjs",
+      "sha256": "5f8b318a0b6e689a2d3ced76a090ea9983181f0ed2585d6e20ede1cb5e5e6926"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-placement-escapes.mjs",
+      "sha256": "bc33914db923472d74aa2b858f8d83f9690394b808e8beda91e1d5adf7d5cca8"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-plane.mjs",
+      "sha256": "87b3d11cbaba061111800064de0b6f958ebe820349df824a04cf623d4d69d407"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-polygon.mjs",
+      "sha256": "0533ef503c6752f4a874d595c3e2a2905e7e611542a5c3fd1503670c09e80bec"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-post-via-neck.mjs",
+      "sha256": "ca65609a0491278fb9d7e168a58d2a890041cebc4e5e3dd082b5690c3e6bc8ee"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-pour-footprint-inset.mjs",
+      "sha256": "49eb325937b42242b214ad6f22533afbf7ccf9f513754f1a4e98aba4eec5fb6b"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-power-escape.mjs",
+      "sha256": "e4824f7587aa0b9841a54f84d92d287a3de32d4dac84bd8d78d3df41eadf4aac"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-power-widths.mjs",
+      "sha256": "362d100aaa7f6228bea5d6516ae0b5d4617036824452bd8b522cfad3558582ea"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-quality-verify.mjs",
+      "sha256": "15b31355d3dd1c6d1b08e120cd1a7be24321f88bbb609605978238e5c19dd4a1"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-reference-quality.mjs",
+      "sha256": "e75e30ecce8778cf2e1d09b54fa935239f46a92a80e28eac0ed08d17cea72e54"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-region-repair.mjs",
+      "sha256": "26c36fdbea8323e1d54d0ab48bb9b194bc4e557145b8d988ec8e28c622d51ff2"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-required-quality.mjs",
+      "sha256": "e1c5aa22bd674ac94a7354bc3ce115007e6912c72bd1a79a6b909daa61e6e618"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-route-portfolio.mjs",
+      "sha256": "0ad953253b94bec6090128d1e7afa567242e6c53e2672215a26c5ed42a08b8e0"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-route-quality.mjs",
+      "sha256": "6a28601dc7d6d9e447bcc9d063e818e40709b7f0f56cffedb5329c8d4f4cc0ec"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-route-repair.mjs",
+      "sha256": "2e733ef249bd7e1025d88e2e0e1592490345fc38dcd132d5b3e12662248f19db"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-route-score.mjs",
+      "sha256": "c84005df253b5e7c03a44d9531fc225de169eab1c7b38f8661699444ec73d8c7"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-route-worker.mjs",
+      "sha256": "d52aba9e8cc9d1ee689aa2915f522688735cb52088431edf54e22f2527fc00e6"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-rules.mjs",
+      "sha256": "f24363a1b04e09d03e955ee763d0d1511fe779ce9e9615d92bd0fa30b2b918ea"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-safe-cleanup.mjs",
+      "sha256": "a638b0d4b3440f4c6c42fc47f8f0b0ccd96861eef804344b5adb74d1cc172035"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-segment-geometry.mjs",
+      "sha256": "2e814f09bcd431ae9d1f45b63c86edab712970998aa2ed273ceba495d41d020f"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-signal-escape.mjs",
+      "sha256": "457786538e7c6ecfa185cf1d56eadac18ce942f9d5f060340f107a365f60db1a"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-simple-outline.mjs",
+      "sha256": "27d5988a3b18e151510952f6fc95f9913fec4261654e4ebdbe1eecde70722369"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-snapshot.mjs",
+      "sha256": "874bb0842762d8c0055ecc625cb89aa3eb721578531a1baf0b0c1c7010da8dae"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-specctra.mjs",
+      "sha256": "6f7b86ae5e2387af9accddb8b8a00a91c5abb00ae3c9e2a679670413e17c7f5b"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-teardrop-geometry.mjs",
+      "sha256": "d1f03f5ede58e5ef00f385d723b86f8fcc9c3c1d79f64bbda4ddf790dc886985"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/pcb-via-junction.mjs",
+      "sha256": "4594d6eea7543997987cb25f79029ef9a3e5efb8b430b7df12dd9a7684553b70"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/rules.generated.mjs",
+      "sha256": "ec9f8130b10eacfd0614c97f870c5a7d44760ae88aaa2459ae79866cd14000ef"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/sch-layout.mjs",
+      "sha256": "c9de0dc393ab065723ddf88b3148a6f09c91f699cdace31ecca433b2c4cf329c"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/stress.mjs",
+      "sha256": "4fcc60078c143f26551d077ea7f67fbe782027a12f5c2499c506b88deafb88dd"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/cli-contract-surface.test.mjs",
+      "sha256": "882b1e227f57458fbde2ec32ee174542cd646fbb44c227e40a8f4bc7f361f684"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/cli-error.test.mjs",
+      "sha256": "380091f038474d28cf5cc8640d6cfe9004917fc3345178c7b732e3570a01923f"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/cold-netlist.test.mjs",
+      "sha256": "e8968cd566dc4b08c2006846f68af50b8b6ec14ca9f4e7b44da5b02f0ba66675"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/connector-orientation.test.mjs",
+      "sha256": "c0f70fafa85be02dbf5262b1afeba786111ed697b750a56ebf0e153f56f0a786"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/continuation-import-regression.test.mjs",
+      "sha256": "21bbeda28e38f5913b17a565471b3595036a470c8ad87b7de6a4683d8ed84f9f"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/default-output.test.mjs",
+      "sha256": "8e5f74d2c7ce7f08dac1865d730f468333c6c1b89426d51ecdc45a998100779d"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/design-generation.test.mjs",
+      "sha256": "5be535432ebb3f17fd736b168bba32012c9abdd9bacb65e6d943e60706481979"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/edge-mount-allowances.test.mjs",
+      "sha256": "6995c4043186dd00fa871546139d57edc5825cd529f9afdf790da60ee597af3e"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/escape-corridors.test.mjs",
+      "sha256": "4fc4de4f738c65175a4886514ca845e45b738ed9356c27b8dc209354670f6778"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/from-project-entry.test.mjs",
+      "sha256": "e9d59f9a43cacdcccfb75926ac33757ab90de9560264933194b7107eae4c0984"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/from-project.test.mjs",
+      "sha256": "93332ca3d1e1529f8c2aa0d795a2cf68e4cc0d09593b12a8d47f5da6b26eaa3f"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/injected-pcb-lifecycle.test.mjs",
+      "sha256": "477e636004343d2b67a2c7b5d62ae1bfb942a35e75383efde21c289af2947243"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/injected-source-structure.test.mjs",
+      "sha256": "ac31c120417a5f111fc3161d143052530aa99a3c02d7860cc35fa47833651ad5"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/injected-tdz.test.mjs",
+      "sha256": "69a9a651da410471f17b5fa32ea2777a61b889ac4b0f7a544d43484f1cf33c04"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/jlc-netlist.test.mjs",
+      "sha256": "b24b331b24366be68b68f522b586ac7edd81a83c94abe36a4a934cb7ef40c4cb"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/layout-concave-outline.test.mjs",
+      "sha256": "1fba3c54ea99935f69b67054465100d47ab0af7f9a7c3b1b9d1db55eb797210c"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/layout-escape-band.test.mjs",
+      "sha256": "33d9db2375f5ecd78af7f6e4993c5b6babe83bee159e8554c10a82c53cd7c216"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/layout-header-channel.test.mjs",
+      "sha256": "8d237d92baa720a48913aef2d9c9843a2b38b8a8177e2eca4356e9820a869e7e"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/layout-only.test.mjs",
+      "sha256": "461b7ca9397c03d5874a85d4adad1871709dc5856486ec53b5bd41bc143af192"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-audit-parser.test.mjs",
+      "sha256": "305aefe3b15dfce688d9c0aa11a3bd2a30cc2ce45f74c77ca6ae0e82119238ce"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-audit-remediation.test.mjs",
+      "sha256": "470afe1fb4d37b04ea95095268f9f2f985e707382c5e3b3cae919a4d82aef1cc"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-auto-place.test.mjs",
+      "sha256": "1359b1002f0e83ccb5ca72fa2ede87865ddbe08f746cb6dc49ce02fdfbd5fb90"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-budget-geometry.test.mjs",
+      "sha256": "ff3d574533fbea1d80390965bc684e6a6c00ad7b4b0c52431ad3026673a87b4a"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-center-snap.test.mjs",
+      "sha256": "e6bb5ac4f748d25e4b9a684fa5530e67321ee09b23101d5fe3485d2c8d765bf6"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-concave-ground-finishing.test.mjs",
+      "sha256": "56696d526ad484d39ef746754af65cb25bcb17dbf8bca9e5b2ff9de010e08120"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-connectivity.test.mjs",
+      "sha256": "900e59ecb26a92af28813f3f5605890ea2632f6a7ca25838b6452c5345ba0c24"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-contact-repair.test.mjs",
+      "sha256": "8aee98ef17c9e626da71c95c1a8c845db9dbb0aa03c3e34ba042f0674a2867ea"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-corner-clean.test.mjs",
+      "sha256": "6e928485f9f2bf35d268cf2110b56822059a7bc10f3689e1d7e55c8c28d12d6f"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-corner-repair.test.mjs",
+      "sha256": "0bd941c6ce67e37cabd2454594b4a5f1ec36cf92254414431b71639a645ddade"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-detail-quality.test.mjs",
+      "sha256": "3e6336e2d072f12d532119e3215fc69d30936c10b093549d43f89a06ee16e904"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-empty-records.test.mjs",
+      "sha256": "32c424ecd3814491c975c7d590a9bbc3c1c3165aa293ed9d967217671acdcae5"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-fanout-seam.test.mjs",
+      "sha256": "1b6417ee6300159942e7c98195a2761f0941f2a5bf1b0e49afecb174677a250a"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-finishing-guard.test.mjs",
+      "sha256": "5d58fc5b13047ee23461a96798d74fca2370f8e9b73f006961a86bbcdfbd6a25"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-finishing-pour-only.test.mjs",
+      "sha256": "687e3230aca44bc089e750f249f723fe79ad0d5cc0b321845ae53350ac6a5fce"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-ground-access.test.mjs",
+      "sha256": "1e636d3b1990d51662d8966b381122a6aff696c6f6270d41776ee900c473f89b"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-header-channel.test.mjs",
+      "sha256": "f51502220bc5ff9af4e76e992a56c772ff00bca1881c441d985847aa359d01ba"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-hole-repair.test.mjs",
+      "sha256": "9adb93c7786c214fb36fccb71ecfff2b3504cbd446fc119fdb5c27317a396abe"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-hybrid-route.test.mjs",
+      "sha256": "192ae3a5bfbbda06ac7e8c2644b078ea034c1e57517d5361ba38977232d50edd"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-hygiene.test.mjs",
+      "sha256": "fd637fed6d2da54dc996cb5eb952b4d98ec0582db0d70e048a6d2d70ccf9d1f8"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-island-repair.test.mjs",
+      "sha256": "40f2f67547effd66f7cfec662edc8822f51a791d285091ad43ec9006aa28c8da"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-junction-entry.test.mjs",
+      "sha256": "38ff713631b3ab9dfde103cb70a9369044b93e703d50ae7d72180f5f5a031259"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-local-change.test.mjs",
+      "sha256": "effb143cab4938f3aa65acb8f701f27f8cfda95a3cedaf4ef97eac3a53903d3e"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-local-repair.test.mjs",
+      "sha256": "ebb5f094a8089dbfa38e8a302b764fc97eabc4e510577d306d4483c0af398928"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-maze-concave.test.mjs",
+      "sha256": "7969fc3fbf3b5ffdb62fd461c5bc00b2690599821daa9a6fca3498d477691d96"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-maze-turn-style.bench.mjs",
+      "sha256": "0d3b69da9aa10251e39f56fb51b09b06ceaf5ebc2055bc8ac37fd5fa6649952e"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-maze-turn-style.test.mjs",
+      "sha256": "7bd8c1ad08b2a3485699f972b70f17fe1cb2d36222d87929a8d0b10fe0a98905"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-native-drc-map.test.mjs",
+      "sha256": "ed4583f3ff63cd4c3c4faae8783dc4087e9c7b9c697ec8d58be3ee33520eb872"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-native-exact-copper.test.mjs",
+      "sha256": "d4b4e3c6ec3c633760aabed2f7fd7066f521c5e218b3b298ec4058d1e90af4c9"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-native-geometry.test.mjs",
+      "sha256": "1f1fd432576bd39f3ae259b413522f7cb89371fcd79bc3474680886db77cc7bb"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-native-pour-neck.test.mjs",
+      "sha256": "46f0dd6ff442d70db43a04117c1e1a93c77d3304e1fe9c0d6ec7daa1ffe58198"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-neighbour-recovery.test.mjs",
+      "sha256": "e36d2303a80a3b2580c82861f488c9d0b576809773a6ae3418be51e1df5ced79"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-net-diff.test.mjs",
+      "sha256": "378355b1ec37d345fa2a3906a1d85c92d89527664b89fa7115a3130d3722c811"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-octilinear.test.mjs",
+      "sha256": "c49235c89caa0ebf32bf93fe0b6236480a8cba79b2524c89458f0b2c7c55b246"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-orphan.test.mjs",
+      "sha256": "1a9f6eb17b569697e8759b0fd4804c7a0247dbbdd72466a29b8fa2178b4170f0"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-outward-fanout.test.mjs",
+      "sha256": "996153cf253ceeef8f18f094de9b25e2eff68b4a1a56c178f6440993759d89c8"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-overlap-repair.test.mjs",
+      "sha256": "8191829b9575825ad4934443c120e952c3cbc17ebeb577b8b37397237a90c532"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-pad-exit-repair.test.mjs",
+      "sha256": "b87a7cbca3e64870cb3549f62e57431c1c44617e7d603081221a8ba0e4abca62"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-pad-style.test.mjs",
+      "sha256": "fc2f27d43ff93cae3c930327a10f4ac2befaf3960cf78062d88f71727b06a341"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-partial-finishing.test.mjs",
+      "sha256": "34dba29519a3c9270da4f6cf245d30cc50eec9869e0ce5a9260db2b324e69a13"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-path-length.test.mjs",
+      "sha256": "9dcceb058304bbbb92b26223e296d66396c177e2b111714022e607415765fd05"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-physical-branch.test.mjs",
+      "sha256": "0d4f4c7952eb3323da732b748e72c1a05bf1d55e5a75a18a32d48605ef1b50da"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-placement-escapes.test.mjs",
+      "sha256": "52573ea7701da31eda1a08176732b576aca6174a015a0c474130743caf5ba7b4"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-polygon.test.mjs",
+      "sha256": "1d26344b70a0006b8b6d027f4da0742af6338f11fad5ae009c0e9199342f8ce3"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-power-escape.test.mjs",
+      "sha256": "71404e3fd3cdd90d7fa2d9309c2d822f87c98abf02b3fcad0f3c70ce37916d5e"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-power-widths.test.mjs",
+      "sha256": "669768e0a1508ee216fe7ebc6ebce3bed94b8561c156e6eaf8a5afeeafc7472c"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-quality.test.mjs",
+      "sha256": "064e76277f297298ca0358257e25eeb13b497aa1ccca0c69b2fb81ad80f5cf50"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-reference-quality.test.mjs",
+      "sha256": "7bba3a568b120feda41a3aa87dab347951e625fe6572d62a36c8d537c6e972e0"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-region-cut.test.mjs",
+      "sha256": "61653e832536780b64f2857d820bf6d93568f0fbe874fc56d9fbc5386c72ade6"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-required-quality.test.mjs",
+      "sha256": "1edb2abfdb314d40ab3a7077f08d49b6ad702e4a48520ce94c27d5e80e2ea714"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-resume-connectivity.test.mjs",
+      "sha256": "7bff8d16f2b2e76be8f7474fb0d541ceb31ec57c6812aa58ea6c72e8bbca22d6"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-route-checkpoint.test.mjs",
+      "sha256": "cfc90912b1cdaeb99892899a4495868fea007015055cb9273fb3dc9b3f1b4ba6"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-route-portfolio.test.mjs",
+      "sha256": "1817411fb7d855f3bfb23be18fe6a28aa7af3d614851b8cd9539c4ab4b395054"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-route-score.test.mjs",
+      "sha256": "55b698b89b4b106c8b6d9a1c97305003c8b03fbbf2199f408e8327836c9255ca"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-routing-width-repair.test.mjs",
+      "sha256": "bcb85bd0cdef080e2da34a545d2420af04b1cd81987f86c5a8ac15d0c00ebbe5"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-rules.test.mjs",
+      "sha256": "a8b264bb8bd3686011296f51fd7c0a1bd5c54f1467abbcfad588a5dd94babfe6"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-segment-distance.test.mjs",
+      "sha256": "06fefa51636d12e2e521fe139ca987e33cc5833e4f357bb5889a1adc58b40376"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-segment-intersection.test.mjs",
+      "sha256": "309e2800d9d561984eeb08e07f8bb5a12e832546a26b7e2c1b209ac5994ed14f"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-signal-escape.test.mjs",
+      "sha256": "f6c45f8498bec16afd556de22b72f81d8082415f33ee4cd34e32a1f7561ae73c"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-simple-outline.test.mjs",
+      "sha256": "3e7ec2d4b525ed02343e4274c6d687b5c2c85582db79546f012af20db3dcea43"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-snapshot.test.mjs",
+      "sha256": "1bfe93d90cb207403af78b9c0f78f4637965cd86dcd114fb5d1bc9c5bfd6a08b"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-specctra.test.mjs",
+      "sha256": "dd7c8666c2e3636c686a5509f0457bea4b00891c98ff20e8ca38706f68b57869"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-style.test.mjs",
+      "sha256": "b20994f8bb89b32899903a4f9323895794223c832e262edb2ada8127f3f93959"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-task-entry.test.mjs",
+      "sha256": "44b0ad7d8ea1148c64e0cff1c080e2fba3c94e290fdba888892380d72805c8f1"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-teardrop-geometry.test.mjs",
+      "sha256": "ba36fb17f69cbef2c8a4aa8043f71f90de26d05b80cee99ee28da2994307422b"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-teardrop-native-source.test.mjs",
+      "sha256": "3cd16e406d51e89ea6fd96319f39638c883ff25681396e058c1b2960e1c4ea98"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pcb-via-junction.test.mjs",
+      "sha256": "786bfa714bbd4196746951b3d5cc002d0b29ca375534db6e3844c01d66577da4"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/peripheral-placement.test.mjs",
+      "sha256": "0d0fdd7c961daa9874bd7d70c6aa8717a0dfd3d724582b057de3dd8eb06b7f77"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/pick-pcb-file.test.mjs",
+      "sha256": "cec38e48658411f3d50a2f92dfdf7b57f17c4d26942c95d92424df28233f87d0"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/placement-generalization.test.mjs",
+      "sha256": "fe79e312d6995017f97d8c41c1d6c80af1b3e772e6f4f54746dbcff741b316e0"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/placement-intent.test.mjs",
+      "sha256": "50f541f81f33d44bb57d90ea95afd3cfe6b142c330e131069474634851e9845e"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/project-isolation.test.mjs",
+      "sha256": "7b69030bd622c531922b8fe8c769b199918dfae755e719bf2ac5eb7f1badd169"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/project-policy.test.mjs",
+      "sha256": "f977e2577db182aba5fd198bb68d358722311bacbd6b1d0d2f7f8715e4c194fd"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/route-plan.test.mjs",
+      "sha256": "af0f6a4ec20f88d5b5093a04aa9e0d22871f2b6a67385345ddd506e8dde431a2"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/run-comparison.test.mjs",
+      "sha256": "2f45498b22f470335056da2d2dfdc1b376b4c92e5120a3b829656c4218c1f542"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/sch-layout.test.mjs",
+      "sha256": "c397bfa29e1d093047ea10a4736a06e8df04d000a4e1d4d7f3443b09a93e58e5"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/tests/sch-region.test.mjs",
+      "sha256": "168f5539730c152d6de163e71cef528fe61a4be2096b5f744ee54aa9581093bd"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/scripts/workflow-baseline.mjs",
+      "sha256": "955341ae338e8dc90e7aaf566eadd2e9f0e79b61ffb9347414b9469013f6d9e0"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/code/02-search.js",
+      "sha256": "9259068e2ff3552674558e11bb8c2c513e9feda2fb6060e49fc4a58821383293"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/code/03-create.js",
+      "sha256": "5d7324ead9699be2695959661ad0232da7d431556d0bbb7710ef3237114ce5e4"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/code/03-place.js",
+      "sha256": "961f8467a0aa2c9b019948026f464fb69889817e712acb1c4acbf8884dc7e76a"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/code/04-review.js",
+      "sha256": "3b305c3d2ce987453b3b811ab9f569002ef085fdf64cd9152891af167fb7588b"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/code/05-pcb.js",
+      "sha256": "ab75d07edeb27122912bf72800575caf3b3452361e6aff027c2cb99ef14e8ca8"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/code/06-export.js",
+      "sha256": "fd6bce5954c0f8a27499a79b9968a9af8669443e5042770ff3c488a48e7ea260"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/code/from-project-netlist.js",
+      "sha256": "2d4af760f02cacb79f465118f5084535b630276f4bfcf986a48d9d569c0413ad"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/code/from-project-prepare.js",
+      "sha256": "b98eedcf3f56a44155d4873393be6f256687bf62e8bfb0974801a1ecd7ebc1fd"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/code/p2-probe.js",
+      "sha256": "f728c07b427a75399fdf1271342706905b95cd8627629733aef5e03a4b14297c"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/code/p2-sync-channels.js",
+      "sha256": "5d840dc184a340477482a17518e74f7385735e1eefe3332c86013cb8e235bcd6"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/code/p2-verify.js",
+      "sha256": "6e007ef517f6aa6b0e6878b736594292e31045b99f83164391460b59473e6010"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/code/pcb-apply-layout.js",
+      "sha256": "485c074ab45ab5c8eb9522197d31efbb8aaa0413f54cccb9599a28a366de4d99"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/code/pcb-apply-placement.js",
+      "sha256": "706b6fac9552b8ea19ee1a999c86594e138881eab349465b9640b214aad1d2e5"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/code/pcb-apply-route.js",
+      "sha256": "d862cf554e8d1214f032189dd162c3853690dde7b07e8554036865b1c3035fe3"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/code/pcb-apply-teardrops.js",
+      "sha256": "12f44032e2ef42b2e0b36476b4e8cf471f43c1ea4fcd13beb9dfa712368867c5"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/code/pcb-auto-routing-optimization.js",
+      "sha256": "a1ac3f4af4f608cb0f6d8bbd968cf7801f0400527651a5c6308b2892de4f37e9"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/code/pcb-clean-stubs.js",
+      "sha256": "92b552828e090bd2ea2338b6b9d0a341dea8771a5fc7401e29081b55c8aff704"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/code/pcb-final-drc.js",
+      "sha256": "c87692dc72483858ced930d24ee7be953812be2add024ad5cc4e8a9d952eff5a"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/code/pcb-gnd-fanout.js",
+      "sha256": "bb8981436fbfe5e20f6035bd1c2b2b5a57a928964577698e6d3c59c1a0a198f5"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/code/pcb-layout-preview.js",
+      "sha256": "1584ca81a528981b4702906cd88dd9c04d1297e001a0e5ad3cdacaf5bbf5a59f"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/code/pcb-native-reroute.js",
+      "sha256": "8752d3404f7c92c551fe269f5b9cc0310620f7d4bcb8458d2d64a6eb6dfed5ed"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/code/pcb-plane-rebuild.js",
+      "sha256": "714cdb94d6203c7c48a71e0ba7f7a4fc72dc912fbb437f30a99aa6fa26376789"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/code/pcb-pour-create.js",
+      "sha256": "1980c23556c00aaa5e6383c8c6208bee33efb373a2e0a8aa89dc8fc557c34853"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/code/pcb-power-width.js",
+      "sha256": "c5dab7f8f0496041fe565fd3ad2690f64c9d323d5d3ac7e77771e5e8f54198ed"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/code/pcb-project-rules.js",
+      "sha256": "b4f8c84af70affb90bb5c9e15c4c146bb1bf66e26246273c0418cd67cd618123"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/code/pcb-replace-lines.js",
+      "sha256": "b4e3d4fa1370292ad527b6977bc2aae695a902676367a25611931ab3fb491078"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/code/pcb-teardrop.js",
+      "sha256": "9593fdfc25633d5112b6a224088489c07f1f0db3f93729cd89b832b5a276e6a6"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/config.mjs",
+      "sha256": "18635e890333284a14fa3d2d4283466a22f5e38ce2578099f29d06028d1f06bb"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/lib/board-thickness.mjs",
+      "sha256": "e05c3b91250fffd2cb2b8d652f6cfb5e62a7de74f0069aa0c4a10ad125366a08"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/lib/cold-netlist.mjs",
+      "sha256": "33da9418feadf283460f39596e2f06124eba57bd49fd265592ced94f7a73cfff"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/lib/component-roles.mjs",
+      "sha256": "bd1259f8f0cd74d83b494f3195c76860700c5a4234ff8920a77d4e0add2e37e9"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/lib/connector-orientation.mjs",
+      "sha256": "43aa85944e2b3cfcb303c09c1351d1365ef64f61572e0d8b2baea3641604ac16"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/lib/current-path-inventory.mjs",
+      "sha256": "f0b2f69b769ac4cb7a49658f19e7ac52dfed19d01f9a5ae6ff37380921bcacd2"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/lib/delivery-paths.mjs",
+      "sha256": "e3874c7aab2ff3f2af83c478352372536ce4f7fb9a1f1a6b7ffe7b42aa38a091"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/lib/design-plan.mjs",
+      "sha256": "041cbded0ce4d75ab9edd9073ee363096c8a1fab1575c60de9b2731ac35dbe74"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/lib/edge-mount-allowances.mjs",
+      "sha256": "184ca069ad1a5a1a9b79f8ebcf60c20c1f430ada5a2cdf181ee721b79eae90f2"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/lib/escape-corridors.mjs",
+      "sha256": "fb88981e8e8c721c5606e2978dd35b9f17665de483d97bebf9dde93881083364"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/lib/jlc-netlist.mjs",
+      "sha256": "58cd73ab6a9f4af4299b9d4f7d36c2ed7d3e5a0dc31839f694743ff375d90987"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/lib/layout-only.mjs",
+      "sha256": "f24bb659fe2015af7dd6589c50bd93c92a6f47413e87815aa8235a9f67390fee"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/lib/layout-regularity.mjs",
+      "sha256": "15beb463a431cbecd22ece2b363e0a4e3f67bfddf4b79de7cdb81cd58d3445f4"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/lib/layout-services.mjs",
+      "sha256": "a5cd2d6ced7606e30aca92a1af74edc27cba609c9b923035808452d5d3b57614"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/lib/lceda-mcp.mjs",
+      "sha256": "c9084f2e628932b875a558c6f7fe723dc235a264887ba8579996e0d8f75ad872"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/lib/lceda.mjs",
+      "sha256": "102b65a3f6c558b4d66cf2b682e9a0aa25deeffe9b9eb45d10ce51f48b174bc0"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/lib/native-mechanical-geometry.mjs",
+      "sha256": "ed558ec1bc14f3349779cf0e36b5d884fb697cfaa526e6d6ffec8dc4df890ed9"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/lib/netlabels.mjs",
+      "sha256": "2c685468dee3755fd9951e4ca88a5e56a0372d280a6c4649a56eb0c500acf744"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/lib/normalize.mjs",
+      "sha256": "7f1aae0f3ac7ec994929115ac92985b5592a2daff7cb35db55d5481c379b9c7d"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/lib/peripheral-placement.mjs",
+      "sha256": "5a0d52c65e16b7b62efc64ba23a45a451062daa046a8e5b158037856c79610e2"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/lib/placement-geometry.mjs",
+      "sha256": "63b613f2e369357ffe011d95105f8f1c11a6de90ba09b94ced91de7c208b6d0e"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/lib/placement-intent.mjs",
+      "sha256": "56f4f07e2d0df7a0d45d238d031b76ba4bf4577aaf1d5ff3894b3b46bbedcd58"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/lib/project-constraints.mjs",
+      "sha256": "e6b2aa924484adc55a435a1acc9e21418073a5eb0f89f887afdb32d3d78c2f11"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/lib/project-plan.mjs",
+      "sha256": "51b63e3762b3353eaa14417d582ae3020ba254098296b9fa2749159301170d0e"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/lib/quality.mjs",
+      "sha256": "3e4280dae4a0a669999125786ea5d0cf6084a3dc664b4412e9c082bb00f6bc80"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/lib/route-plan.mjs",
+      "sha256": "51f98a932a6d356c107bcc0f8a416194884369fd4fddc07b2561f8c832860b18"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/lib/routing-style-policy.mjs",
+      "sha256": "99a0294c8b7d4d9b28027cef82acb2722d68febed9c9c272c4c6579a5bebc01c"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/lib/sch-regions.mjs",
+      "sha256": "e8a8036e75700be4be59e3bbb1f6b4c3c4c7705b70652978513578d339af92a0"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/run.mjs",
+      "sha256": "079721c450696d9eec130215b0fd3989fc308d6e42bf7c63ee3a49d37fa040e1"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/schema/circuit.json",
+      "sha256": "800739a0fbe43715c17f8f76614e3a75ec1ec4011ff8cb5f28eaa590f92194ea"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/schema/edge-mount-allowances.schema.json",
+      "sha256": "11e0abc99fa6eff384fa2dc8b55d26647d8894a552ec3e1c344739eddcaf6191"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/schema/extension-library/DEVICE/19858a0be8d4d828.doc.txt",
+      "sha256": "d30de288151f951e778d78b834b03d8b104cc97c041932f829673e4eb8bbe3d3"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/schema/extension-library/DEVICE/4dceb60b700ab890.doc.txt",
+      "sha256": "9441d0c82e8e39c8d6b5a0423ee8c003b20ee91028d96e0bcb8950252a7224a8"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/schema/extension-library/DEVICE/504aa9d8c7e60f5c.doc.txt",
+      "sha256": "851f8843a64e352d7ca51bcce3163bb3ae596090d9bd7fd43461f5e875a092ed"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/schema/extension-library/DEVICE/a1129cb0ec4e23c0.doc.txt",
+      "sha256": "b3aff45cd7587a03575a6e81d838d8ce284dde3a38e14e6457e1cc5f090a93cc"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/schema/extension-library/DEVICE/b1b246e2acfad2fd.doc.txt",
+      "sha256": "c1ec9db3e90c7146ac75501a5a89240627013a754fdb7022ded14230bee4a4fa"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/schema/extension-library/DEVICE/c9634ee6ab6f5702.doc.txt",
+      "sha256": "4b4fd75f9dc92d12703de27fc692e631f47b4ed5139cddfaabc617b020a1ff62"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/schema/extension-library/DEVICE/f3e852da410b58e7.doc.txt",
+      "sha256": "e1fb4d84a1c50a5c23e33305bac456b71f779842b0304c937bd9b70f421a712d"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/schema/extension-library/FOOTPRINT/048a6dd6ebb5f1d5.doc.txt",
+      "sha256": "ca2a5975bb70c5fecefad20b1e9ce62a1e25496489b8432fb2d40e0d29429fb4"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/schema/extension-library/FOOTPRINT/3ef1e0298e8e67c4.doc.txt",
+      "sha256": "bd252ee35af094e951496da6b4164afcee520e9ada0438f8eb92e79a1d174615"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/schema/extension-library/FOOTPRINT/55b20a435e211d6c.doc.txt",
+      "sha256": "30b10aacb86a4c29614bfc3c70c28588ade8c9e839d4deb4895682826bc2ea5c"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/schema/extension-library/FOOTPRINT/c1d9b26a3029051e.doc.txt",
+      "sha256": "984f02b40cdda7f73fa0657649fc9f94d983b02f9c33ce130cb9d06a80819895"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/schema/extension-library/SYMBOL/031b9ce21c49f27b.doc.txt",
+      "sha256": "c13973ad51c2394cdf8c8bfad0494c73189f2346b7a07c78d477f5e2df222b15"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/schema/extension-library/SYMBOL/490b72237a4e8fc8.doc.txt",
+      "sha256": "9a11096c52252188bbd389fd6cb335230034532d4eb16717282a0c7718d1d2ff"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/schema/extension-library/SYMBOL/5aa51f66e8d69626.doc.txt",
+      "sha256": "03ab7f76ea6f36d9b1c3f882bf77034d17b004f2467d1a6e85925973fa08a979"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/schema/extension-library/SYMBOL/6b8254a1ac723815.doc.txt",
+      "sha256": "7554888cbdb630799cf4746d8e70c0f150487953a121dbfd4997ccab86436e46"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/schema/extension-library/SYMBOL/98aba10886d63157.doc.txt",
+      "sha256": "e9c49217f327d5adffb8040d03a0149eb75e9c9a3553981486b0304e32845f40"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/schema/extension-library/SYMBOL/add26a9cea47eb19.doc.txt",
+      "sha256": "e5c0e5e9aa6ea6700bcf44d69c46ceb6bbb9a6450d36a005f7e5d5ad3544448b"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/schema/extension-library/SYMBOL/e6b9923fdeb2fe6e.doc.txt",
+      "sha256": "37dc9c59e221985d55fb5422a70090d108fac984856f39b9e21e3cd68cd96bdd"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/schema/extension-library/source.json",
+      "sha256": "ba80e63c7f437c2fe323b0c6d040eee3352eec7bee3580590f7646257bfe4296"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/stages/01-discover.mjs",
+      "sha256": "03e337c6bdaf2386c68e5d2dc452017f5cb316746b18291d05b79660cd6fa439"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/stages/02-library.mjs",
+      "sha256": "9477d59693f366b251a41305910d0f3ffacba8af29eeeb170dc28d9415061aec"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/stages/03-generate.mjs",
+      "sha256": "ff5472d99d132dd8ba5439844a337606cd8fd9b3ea6b131df88378027214b969"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/stages/04-review.mjs",
+      "sha256": "63abb260892611930a9bd31a1c950d0aedb4119d2f673d86061d4d0c9bae6b01"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/stages/05-pcb.mjs",
+      "sha256": "e62bc1baed8c4ecbde06722b9f99de6e5ba5fa04d6595f65f9487412758ddc2d"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/stages/06-deliver.mjs",
+      "sha256": "205340b2cec35159544c845e80412d0816eba8e510471802d9cad4038a487962"
+    },
+    {
+      "path": "02-pcb-generator/references/acceptance.md",
+      "sha256": "8f11c7911b0984cf9797da806e89900bcdab12b53d863199ef308d6fd14c7252"
+    },
+    {
+      "path": "02-pcb-generator/references/design-rules/01-schematic-design-rules.md",
+      "sha256": "1e53d2bf27a5654a4156c0abbdf56780c04495af35a5123d77edef34fed4b850"
+    },
+    {
+      "path": "02-pcb-generator/references/design-rules/02-pcb-design-rules.md",
+      "sha256": "60e15a9cb1c39d62c92653ebe67a217c97aecbf1119171b383f12463d084bda9"
+    },
+    {
+      "path": "02-pcb-generator/references/design-rules/03-jlc-manufacturing-rules.md",
+      "sha256": "aa7d6397e43124d536a38e3c042ba232e5832379e320af0669db1c92fed54629"
+    },
+    {
+      "path": "02-pcb-generator/references/design-rules/04-stackup-rules.md",
+      "sha256": "acb35a7c534db5947275dd353a6f028e8f2aff6b97917cca98c9e7e6cebea368"
+    },
+    {
+      "path": "02-pcb-generator/references/design-rules/05-rule-checklist.md",
+      "sha256": "1f0ab23d24e77f16a0fe0a4ea3b901374047bcef8b8a490d6307bf23c661bf7d"
+    },
+    {
+      "path": "02-pcb-generator/references/design-rules/06-machine-readable-rules.json",
+      "sha256": "999ca57182a324c58b3eebc586298e1a4799a7f9223578a4127a428a44c40180"
+    },
+    {
+      "path": "02-pcb-generator/references/design-rules/README.md",
+      "sha256": "8a09c88c2f2ca8c6e831a17fd84e8f58c7ac612f0f2d5b582d7d1aab9921a7a5"
+    },
+    {
+      "path": "02-pcb-generator/references/design-rules/SOURCES.md",
+      "sha256": "b40f7fd80e9fa4ef34d424b85713baf879761c7e96f5a0bf23ad5cc7516a7388"
+    },
+    {
+      "path": "02-pcb-generator/references/design-rules/adopted-sources.json",
+      "sha256": "ad5471da36691597cc51c09921814cbe5aaffd22be48550b05fec21bb369c76e"
+    },
+    {
+      "path": "02-pcb-generator/references/design-rules/project-policy.json",
+      "sha256": "7c098357ea9342708861667ff0c7dd33f01a8651e5e323ca1187da8a263e2b19"
+    },
+    {
+      "path": "02-pcb-generator/references/examples/breathing-led-ours.json",
+      "sha256": "50987fbb8e6fad519c8ed3766a37756018446297ca52696b8ccaa1ee1bc81d51"
+    },
+    {
+      "path": "02-pcb-generator/references/examples/breathing-led.json",
+      "sha256": "5f23c8f88e4d9ac09770ab409be872076c83bb32fd0bc787dc18839786cf18a2"
+    },
+    {
+      "path": "02-pcb-generator/references/examples/two-channel-filter.json",
+      "sha256": "e685dd5ad0fd45c937d2ab96dcd0dda2c463bf17a79a3426a873d9fe951ad1c2"
+    },
+    {
+      "path": "02-pcb-generator/references/new-circuit.md",
+      "sha256": "379295d26702fb4a894e286e88eb8e38b905a1de8bcdc2fce0eecb050d64646b"
+    },
+    {
+      "path": "02-pcb-generator/references/project-constraints/basic.json",
+      "sha256": "31ba916efe4c83063b6748aa7ad788441cc11b910a98ee08fe92d62333e84e75"
+    },
+    {
+      "path": "02-pcb-generator/references/sch-layout-notes.md",
+      "sha256": "4af0ff82a28c825c0f8968aee6c4d2edf9845bc106fefc9d2d43304dd73b147a"
+    },
+    {
+      "path": "02-pcb-generator/references/schematic-drawing-rules.md",
+      "sha256": "dbd41c9f843aaf739581f42630d539f19ab88daacc3db01f86564ef2a32471fc"
+    },
+    {
+      "path": "02-pcb-generator/references/validated-results.md",
+      "sha256": "a3adcbcd128084ee375c0bdd18f903bde9f4070c9b502223d06e894446315d86"
+    },
+    {
+      "path": "02-pcb-generator/scripts/audit-routing.mjs",
+      "sha256": "2a8807318148534e31c0781e22f3d284c85c2cd876f58b6680d0154e7729e2a2"
+    },
+    {
+      "path": "02-pcb-generator/scripts/auto-routing-optimization.mjs",
+      "sha256": "ba932bd71632c3aba036a54fae8d8ca5aa9db2fecea0309e9030630910b78a8e"
+    },
+    {
+      "path": "02-pcb-generator/scripts/check-injected-tdz.mjs",
+      "sha256": "23e17b2f819863cc725882ccf23fee4d67d7db53cdc02af4e770dc6775726f90"
+    },
+    {
+      "path": "02-pcb-generator/scripts/check-retained-warnings.mjs",
+      "sha256": "97cfb08fb1a7aadf977aa1f3f09ef673cc717eb3f4feb764040d7b38d7d66659"
+    },
+    {
+      "path": "02-pcb-generator/scripts/cli-contract.mjs",
+      "sha256": "31435c59832e6dac2a6f779208e874a9a03b41cbb0a2b729b0459f6a9cdb9e65"
+    },
+    {
+      "path": "02-pcb-generator/scripts/from-project.mjs",
+      "sha256": "c786607ccc3b9dc75661f90f075751981f8f8505bb21b83446310891f15799b4"
+    },
+    {
+      "path": "02-pcb-generator/scripts/fusion-plan.mjs",
+      "sha256": "ffff2a18489feea03b200ac6634a23661231cb7cfaf1f39338da5d756cc2bc9e"
+    },
+    {
+      "path": "02-pcb-generator/scripts/plan-bundle-meander.mjs",
+      "sha256": "a442ef7bba5885f31139211ff2312d64774c0b192a4d7f9a3fae74f8f51f2c1d"
+    },
+    {
+      "path": "02-pcb-generator/scripts/run-eda.mjs",
+      "sha256": "cfcd2e72c06b4c011bdbbf840843b8e5e7ec749f018698f533607d8c5ae2c823"
+    },
+    {
+      "path": "02-pcb-generator/scripts/simulate-run.mjs",
+      "sha256": "55d236d13430c7bee757c37639b526898d3674ce6dff3b65ce1b6271214e8c01"
+    },
+    {
+      "path": "02-pcb-generator/scripts/verify-pcb.mjs",
+      "sha256": "a5531daad079570222666a2f8c0a37f2b612bddc20cd15fc5f162b60cb8528d2"
+    },
+    {
+      "path": "04-rule-merge/merge-rules.mjs",
+      "sha256": "c8cadc109f537086971d65b5209d249232761172447f816a2d4d1b36459fa28c"
+    },
+    {
+      "path": "04-rule-merge/sources.json",
+      "sha256": "3958437a813817abf26911abbd705755596cfd6e64acdc3bda070ff16ece36ac"
+    },
+    {
+      "path": "05-tests/fixtures/contract-minimal.json",
+      "sha256": "60e320e741401322b3fcd7e0d23882ca5e5f59825403061ab39057cd87bda897"
+    },
+    {
+      "path": "05-tests/fixtures/eprj3/README.md",
+      "sha256": "5bc152803a8f254cb8d5fa116f793c42bb45182711eba8b243ad165ec33b0bfd"
+    },
+    {
+      "path": "05-tests/fixtures/eprj3/schematic-only-filter/eprj3-intro.md",
+      "sha256": "aa51d38bb0c3cc0fe8270da65b63f16a3ee905c601212724ddbd289d5e06529b"
+    },
+    {
+      "path": "05-tests/fixtures/eprj3/schematic-only-filter/panel/Panel1.epan2",
+      "sha256": "a429d3f9b710d2c60ba28238ca84d81815b8c85cd7f432f3d2f22f8f8ba33489"
+    },
+    {
+      "path": "05-tests/fixtures/eprj3/schematic-only-filter/sch/Schematic1/P1.esch2",
+      "sha256": "0e496b626fc310b1c0b780a0132c3748211bc06a0147825a5e679d6b06ec2809"
+    },
+    {
+      "path": "05-tests/fixtures/eprj3/schematic-only-filter/sch/Schematic1/Schematic1.ecfg",
+      "sha256": "e30b2d7f57943d2ba74b9161965365ae86bcfe4aa26d43db1ccf3621d6f11f72"
+    },
+    {
+      "path": "05-tests/fixtures/eprj3/schematic-only-filter/two-channel-filter-cli-20261020b.eprj3",
+      "sha256": "0bdac181e5b238d922724d0a4213d4e7831db6500b112c777fc382325aac667d"
+    },
+    {
+      "path": "05-tests/fixtures/fusion/context.json",
+      "sha256": "29e59296b82c0213b46569eb6c2c11b44e0bd786fed001dcf2398fa5d2035384"
+    },
+    {
+      "path": "05-tests/fixtures/fusion/layout.json",
+      "sha256": "ed7100e128fe1846a9fe9d8aa345d775847f9dae095711539f4dd190d9faa133"
+    },
+    {
+      "path": "05-tests/fixtures/fusion/routing.json",
+      "sha256": "dd7ea2162a33e67466e56c1bf96a5e8fc9be86adf456f6ba6556c42d0cb47e1c"
+    },
+    {
+      "path": "05-tests/fixtures/historical/README.md",
+      "sha256": "e7f0c1571d68a635153cfca95f5cce1d03f3132ec3171faa808e975451b9e6e3"
+    },
+    {
+      "path": "05-tests/fixtures/historical/phase3-WORKFLOW.md",
+      "sha256": "c12024eb5e4fb57f5a181eb918e12af977549327265e4670897b82918a3a6f13"
+    },
+    {
+      "path": "05-tests/fixtures/historical/phase3-pcb-task.mjs",
+      "sha256": "67a1dee029282f3e445d65a3808432319661b1ff847af473e2c6f7006d621573"
+    },
+    {
+      "path": "05-tests/fixtures/placement-native/concave-import-bootstrap/PCB1.epcb2",
+      "sha256": "f3fb53b0561ab8171385a068b5e4ada4f7f0af7befa8bd89d5a3cbb1d154a139"
+    },
+    {
+      "path": "05-tests/fixtures/placement-native/concave-import-bootstrap/README.md",
+      "sha256": "e1b7de38b379e1953f798c9fb692b11b655b98a7196e0672afccb3951569578a"
+    },
+    {
+      "path": "05-tests/fixtures/placement-native/concave-import-bootstrap/manifest.json",
+      "sha256": "5467bd2f8307e08c45632d016d9d65c27caca5b93bd50cd7f4abe2a0da6f88bb"
+    },
+    {
+      "path": "05-tests/fixtures/placement-native/concave-import-bootstrap/source-contract.json",
+      "sha256": "0317b3f3fac4a110fe9f5c7e6026394dfa52708250b40ef9d6c854e6ab454a12"
+    },
+    {
+      "path": "05-tests/fixtures/placement-native/filter.json",
+      "sha256": "8e99abf2277c85884d46ecff0e5ae6ccd206b845c052b229ec27861d37d6d82c"
+    },
+    {
+      "path": "05-tests/fusion-inventory.mjs",
+      "sha256": "bd1ecf69935f7274f157689aac6641d84d226967443a4a2a26a5487a1497564d"
+    },
+    {
+      "path": "05-tests/interactive/adopted-electrical.test.mjs",
+      "sha256": "2f607eba3596c985e94218b6764d074982a273f8e24f9a16b8dd7216c3d0fd2c"
+    },
+    {
+      "path": "05-tests/interactive/adopted-input-history.test.mjs",
+      "sha256": "44cc59dbfb77c99118dc8ebdd6cf5f4c57f87b188d1299bc1eceb1f9dbc4bc2d"
+    },
+    {
+      "path": "05-tests/interactive/adopted-placement.test.mjs",
+      "sha256": "0414af09af87962c8074fe2d570cee782d30d7e4c99dcce2b120ec2329345669"
+    },
+    {
+      "path": "05-tests/interactive/adopted-review.test.mjs",
+      "sha256": "90c8b263fb6ba176e4569f061f1c7ab0752a66ca56ebd6dcebafbaace2f7dd60"
+    },
+    {
+      "path": "05-tests/interactive/agent-entry-scope.test.mjs",
+      "sha256": "72ce08279cc3c784312b7633bde70fd896ad58291e3400185a7c590fb127b7f9"
+    },
+    {
+      "path": "05-tests/interactive/angle-identity.test.mjs",
+      "sha256": "718de365bb86ab8bc4b1fa5b2f1567718b122e8924a769cc23179b5aac5c5050"
+    },
+    {
+      "path": "05-tests/interactive/attached-placement-execution.test.mjs",
+      "sha256": "a38c4fa4a3bc203226abb98d1ab2656aafa3b5c40ffc7b97af387a6d2c7fee80"
+    },
+    {
+      "path": "05-tests/interactive/attached-placement-plan.test.mjs",
+      "sha256": "a8cb4a7f94e192cb1f776daa6a97efa72e2309f9e8e6982d6455b0c8bd9aae48"
+    },
+    {
+      "path": "05-tests/interactive/attached-placement-topology.test.mjs",
+      "sha256": "c86a7088511c74372328b01e62f17eeb1e90738f064426d065d5c45e63e7bb62"
+    },
+    {
+      "path": "05-tests/interactive/auto-route.test.mjs",
+      "sha256": "8a52254533db8986905fb095579bc3acbd0faa17cc51cca2afa86cb3f763495a"
+    },
+    {
+      "path": "05-tests/interactive/auto-routing-api.test.mjs",
+      "sha256": "6b80c971f85c4bcd10812bcac3dd7f0324a01e6d9cac0b693ed808aa2f02c123"
+    },
+    {
+      "path": "05-tests/interactive/benchmark-observation-output.mjs",
+      "sha256": "8d0039557276f0bcf9d1e8680760ecced9a422a7462f8481b0b3726187a374ea"
+    },
+    {
+      "path": "05-tests/interactive/board-thickness.test.mjs",
+      "sha256": "19103ef848691f7c4096d755045b9577264dbf2ec56e9f685f15e5928aa056b4"
+    },
+    {
+      "path": "05-tests/interactive/bounded-route-search.test.mjs",
+      "sha256": "207f2f99adc0008889f19dc3e7b6537c8b81c1752cbaa6442b05eb4986afdb0c"
+    },
+    {
+      "path": "05-tests/interactive/budget.test.mjs",
+      "sha256": "09fee46100b0a109fdc638e43d9bedb7a5ec6c145f5f3c308c19afb6e8cfa3c7"
+    },
+    {
+      "path": "05-tests/interactive/bundle-meander.test.mjs",
+      "sha256": "566c4dbd281904a890347c81ee9af4c74b6282dc9e8ed72c4d7130b5cb4b6a8b"
+    },
+    {
+      "path": "05-tests/interactive/circular-cutout.test.mjs",
+      "sha256": "39f6075b0c9563c00fe2d9cec411cd6fee4e418926a16da56d0fecc64bf45b4a"
+    },
+    {
+      "path": "05-tests/interactive/circular-via-clearance.test.mjs",
+      "sha256": "e54d61cc4c66f6c05948f915e4895617466ae21fed50355af9fd269a51f917a3"
+    },
+    {
+      "path": "05-tests/interactive/completed-service-plan.test.mjs",
+      "sha256": "fe33927b1b0f10c8dc2051614555be67758c317df9ac0f3cc5baac2d1c61ec4d"
+    },
+    {
+      "path": "05-tests/interactive/completion.test.mjs",
+      "sha256": "6655dd8527dd4dbec830e7ccd676dfdc35f2efebbab0e3772dc42852eb884963"
+    },
+    {
+      "path": "05-tests/interactive/concave-ground.test.mjs",
+      "sha256": "f2a22484192a6d3014cef7ab5e49c9930dd5f16de9793b19aed12856f54e33f1"
+    },
+    {
+      "path": "05-tests/interactive/concave-placement.test.mjs",
+      "sha256": "f858b7fd7a295e0bf0a0c3163f748bffee888543732fe0f7603de6c1bdede9b1"
+    },
+    {
+      "path": "05-tests/interactive/consistency-check.mjs",
+      "sha256": "0e737ec000e52715bc2a729fe4ddde7fdba799b71611af2a3f2f215644b784ea"
+    },
+    {
+      "path": "05-tests/interactive/continuation.test.mjs",
+      "sha256": "c413deb7ec96bc003c0a48e011fba87e8749915a695bf412032a1ab9166b80cb"
+    },
+    {
+      "path": "05-tests/interactive/copper-proof.test.mjs",
+      "sha256": "07079fa1478fffbd9f98fbe072a21d23b4a3ceddcdc59363574c81b09f49fdb8"
+    },
+    {
+      "path": "05-tests/interactive/corridor-capacity.test.mjs",
+      "sha256": "b0e009042010ddb9a36e29b47f163e9d70ca03701fc8f815d15da532a85736b2"
+    },
+    {
+      "path": "05-tests/interactive/current-path-inventory.test.mjs",
+      "sha256": "64a178fcb8ace93c6ebad6ddf448345622779bacb987ae5eac96d4400df51fcb"
+    },
+    {
+      "path": "05-tests/interactive/designator-lanes.test.mjs",
+      "sha256": "6c7f1ca35f0f56ae21c9366a90006a80fe35cfcd55cf23b42d76cddfa04bf852"
+    },
+    {
+      "path": "05-tests/interactive/designator.test.mjs",
+      "sha256": "7913d9a8ae98bafa3976e3f491653a7b91c63b58fcb877fadbebe58a40dbbc36"
+    },
+    {
+      "path": "05-tests/interactive/diagnostic-repair-branch.test.mjs",
+      "sha256": "293a2867ee7c85654a59b816a6ff9ea920e521b4f18170a99a128f963ef5b49d"
+    },
+    {
+      "path": "05-tests/interactive/diagnostic-routing-integration.test.mjs",
+      "sha256": "8a052bbc5592945c3e87285f4e2875ce1c6860f74e54139d3c45c0934154e559"
+    },
+    {
+      "path": "05-tests/interactive/diagnostic-routing-render-order-fallback.test.mjs",
+      "sha256": "f2dc4673a3661ea2e1e396473a079b5c290d60a08acb0f1e2bb72e8d73efadc2"
+    },
+    {
+      "path": "05-tests/interactive/diagnostic-thickness-routing.test.mjs",
+      "sha256": "25033452f6ab019491548a4f0e79d3d902dc0a30fe935dbc7d79acbce4856bb3"
+    },
+    {
+      "path": "05-tests/interactive/drc-report.test.mjs",
+      "sha256": "12acc14d73df8385688750c071bbf079cfe28adb31b8f987ce5091e0a6ffaafd"
+    },
+    {
+      "path": "05-tests/interactive/edge-mount-mechanical.test.mjs",
+      "sha256": "29ce51304583b54bd8360051cfde286e58bf1dddee51ed9582db427f3dcf6aac"
+    },
+    {
+      "path": "05-tests/interactive/exits.test.mjs",
+      "sha256": "ebf4c44435a48ba8dd7728a4441636e10aa66ad3d3cb1afbdcdedca1d91ec1fd"
+    },
+    {
+      "path": "05-tests/interactive/fanout-cache.test.mjs",
+      "sha256": "013f2024cfc8a1dae8e4bcf6e117e7f411b4914d77bfc60e3095a50f5bc4bbc0"
+    },
+    {
+      "path": "05-tests/interactive/fanout-inward.test.mjs",
+      "sha256": "2914e97998f345690d069082cc07668b21f49c5b4b0967b8b01fe7df896995f8"
+    },
+    {
+      "path": "05-tests/interactive/final-state.mjs",
+      "sha256": "8daadb4c862835d5144a28051ecee2408a81203ac2baa6d1c31cb62053fc7100"
+    },
+    {
+      "path": "05-tests/interactive/finalize-netlist.test.mjs",
+      "sha256": "2806ffc33a37e0c5c6bc46a4a36d099acf881310a925a15af03042ac9c4f4365"
+    },
+    {
+      "path": "05-tests/interactive/finish-authorization.test.mjs",
+      "sha256": "b6870a7e3c3adf5847fa6eb033b417ad23644533149bc454ddc3319fc5ce78cb"
+    },
+    {
+      "path": "05-tests/interactive/finishing.test.mjs",
+      "sha256": "d9869b74a0b249be97f528d09a727e29ca75d3ff8ae81a3477a85b4c27ef843c"
+    },
+    {
+      "path": "05-tests/interactive/footprint-boundary.test.mjs",
+      "sha256": "97893e726d07fa9244ec5c40e0818d64e3db86f91e30b77a433a6e2974e1011b"
+    },
+    {
+      "path": "05-tests/interactive/footprint-cutout.test.mjs",
+      "sha256": "5cde2d7e61e8d9014a927f76478ed046da7763f23a1d037fb15f053c5cf658cc"
+    },
+    {
+      "path": "05-tests/interactive/footprint-origin.test.mjs",
+      "sha256": "9ab0482811339a353e614e13c1c3789fe810710a5c46a39206671f680e8719cd"
+    },
+    {
+      "path": "05-tests/interactive/footprint-revision.test.mjs",
+      "sha256": "d4bda407174c115a1a4b224b7e61a5e023d9c2ec237b463770fa3fecbe547d0e"
+    },
+    {
+      "path": "05-tests/interactive/footprint-vias.test.mjs",
+      "sha256": "696c8845d6a0232f0ce027b5dbd5a8e8db18e3425a87dd8bac2fee14717c3f4b"
+    },
+    {
+      "path": "05-tests/interactive/fusion.test.mjs",
+      "sha256": "4ff9d74bcc471c205547383eecc3b457d06282d993024872847a328bcb861a9c"
+    },
+    {
+      "path": "05-tests/interactive/geometry-convention.test.mjs",
+      "sha256": "4defb216c50519ad6ab7197efb6012a1376c78f0d7f0a1b94efd622e8aa82aef"
+    },
+    {
+      "path": "05-tests/interactive/geometry.test.mjs",
+      "sha256": "d2323a5e5e81c5308a72186e22ae8acabe31e286e370aa934d746aaa20349a53"
+    },
+    {
+      "path": "05-tests/interactive/gpio-bundle.test.mjs",
+      "sha256": "82e7bebacde9812229da45ab48758830da7c0892c73288338a60bc59ec03939b"
+    },
+    {
+      "path": "05-tests/interactive/ground-baseline.test.mjs",
+      "sha256": "06c10421170c16d279b003dc8172e7e3a888e8a506312d34e1b39d4fb482e32d"
+    },
+    {
+      "path": "05-tests/interactive/ground-binding-fixture.mjs",
+      "sha256": "b9727cb39b30e948fc3451ba66338a142dc5f6dca5c184e4b69f0e00230a7893"
+    },
+    {
+      "path": "05-tests/interactive/ground-binding.test.mjs",
+      "sha256": "bff4180ea1bef899eca652b7860ebee5b5d5f74a35d304e21b479d381c42cb7f"
+    },
+    {
+      "path": "05-tests/interactive/ground-bridges.test.mjs",
+      "sha256": "ee974e2f9954ab549ebc622060d728e0216c59b1227c85662ea850edefd31ddd"
+    },
+    {
+      "path": "05-tests/interactive/ground-exposed-pad.test.mjs",
+      "sha256": "42dd4288e7791b86b5cdf58ded31f4175f72ec442f00fc767a5e2cedd81d6b62"
+    },
+    {
+      "path": "05-tests/interactive/ground-landing-reservation.test.mjs",
+      "sha256": "882c4726625a10f4cdf36254a2cb27c635e35c77ddf9b3d15b81bfb917453a4c"
+    },
+    {
+      "path": "05-tests/interactive/ground-physical-pads.test.mjs",
+      "sha256": "86223e5079a217ab024e539ca35dc8f43bbba6f67d4a34ff594db60bcad56af8"
+    },
+    {
+      "path": "05-tests/interactive/ground-refresh.test.mjs",
+      "sha256": "82d1401be630ad1a59a3b104bb2b645a1b48ae202f034632542215d56c34aaab"
+    },
+    {
+      "path": "05-tests/interactive/ground-repair.test.mjs",
+      "sha256": "3f989ed91efe6616c622b8d1e28a84c137c8b6794fe6e199174b1f782dd6ea6a"
+    },
+    {
+      "path": "05-tests/interactive/ground-via-fill.test.mjs",
+      "sha256": "d6108c21cad3f4ba91cf941e96042a4c3e0994d5479434dd01a335c390308463"
+    },
+    {
+      "path": "05-tests/interactive/ground.test.mjs",
+      "sha256": "4c19af4cb2d157605a78ac27fa4d864fd9255209c8414672dd0719782d8e043f"
+    },
+    {
+      "path": "05-tests/interactive/group-plan.test.mjs",
+      "sha256": "27a5cb9c2ae910ffe3434692754b0a8736f320cd2c33cbd172122a001157fde1"
+    },
+    {
+      "path": "05-tests/interactive/guard.test.mjs",
+      "sha256": "651e0a761ac523fdf7e7aadd78f7f0de81bd42499a1a65e84435ddf0fc8db7c2"
+    },
+    {
+      "path": "05-tests/interactive/hole-clearance.test.mjs",
+      "sha256": "f644f6ff393ff16e1edf58687582445f009f35bad2762789d721dca9c93651e2"
+    },
+    {
+      "path": "05-tests/interactive/import-initialization-execution.test.mjs",
+      "sha256": "983c06d0d8438df9923ef607ea45ad569ce45b53bed60e42d0e5229ada4e9d2d"
+    },
+    {
+      "path": "05-tests/interactive/initialization-cold.test.mjs",
+      "sha256": "347ff05ccc2180bb682734c7f3576b78babf82cfba34a1e18c99b0a3a879bb35"
+    },
+    {
+      "path": "05-tests/interactive/initialization-source-identity.test.mjs",
+      "sha256": "35f40c2ef58537ff3563eea4dac8a4fa155287f46fa5bf6db10e1788a3800ca7"
+    },
+    {
+      "path": "05-tests/interactive/initialization.test.mjs",
+      "sha256": "4b56c96b5ca99acea418a7221c957a49e2c18c2471d5f71a7270d78712470315"
+    },
+    {
+      "path": "05-tests/interactive/input-bindings.test.mjs",
+      "sha256": "4742cbd0aee97b2b013852ca3c69b205e7783bd7ca0b482f3b19bb7c2810e1a2"
+    },
+    {
+      "path": "05-tests/interactive/layout-baseline.test.mjs",
+      "sha256": "cc97adf095c95649a75f808722d0b8aafd64f8417c4453b215c4c5f047bbc396"
+    },
+    {
+      "path": "05-tests/interactive/layout-outline-binding.test.mjs",
+      "sha256": "c9743bf5fed869cf0f7ef1f32bc23823dfe924527eb596290d5e21cc67df0e95"
+    },
+    {
+      "path": "05-tests/interactive/layout-regularity.test.mjs",
+      "sha256": "ab196786131044d5b46f45d040da179da7c5f17530b7789e35a6b0b4da5a5dd5"
+    },
+    {
+      "path": "05-tests/interactive/layout-requirements.test.mjs",
+      "sha256": "7425444f464816cd037e3ae8422749bd24494da154872fb9a3c5985a56e554e3"
+    },
+    {
+      "path": "05-tests/interactive/layout-review-audit.mjs",
+      "sha256": "8936c6d27508b5969d552e64d2973830620aeaba0178eeee12b0f09d066728ee"
+    },
+    {
+      "path": "05-tests/interactive/layout-review-lifecycle.test.mjs",
+      "sha256": "e51f72741e0cd167b1dff1c1394cfbabc341516cc87648c231d0ac75bbecd897"
+    },
+    {
+      "path": "05-tests/interactive/layout-services.test.mjs",
+      "sha256": "61b3626a834f6d09465d8bf7d5d9f5054ed05132b44855a5892e6fc4e901cdd1"
+    },
+    {
+      "path": "05-tests/interactive/layout.test.mjs",
+      "sha256": "813787f1aa523a0a5cb56d8d3844da2731e974f0b84015760758f930a68ed4fb"
+    },
+    {
+      "path": "05-tests/interactive/loaded-source-repair.test.mjs",
+      "sha256": "28d1e9e7efda233ee6e531bbfa2d9e0fcb3643765517c403d9063aea7a2ffe83"
+    },
+    {
+      "path": "05-tests/interactive/local-authorization.test.mjs",
+      "sha256": "57cab229482383cbecd6f9510c9cf3ace3ddc1b4b520d8e52b1e3f2c557da243"
+    },
+    {
+      "path": "05-tests/interactive/local-completion.test.mjs",
+      "sha256": "5715fc761d86a1cba8bccc7baa53911bd9a3217765072b5cd96ab14f675c8f63"
+    },
+    {
+      "path": "05-tests/interactive/local-joint.test.mjs",
+      "sha256": "f0945ef86a6ec7f2f45a7f178c9cea6ab2381700a09ca28af5e7cfe39e347150"
+    },
+    {
+      "path": "05-tests/interactive/local-subset.test.mjs",
+      "sha256": "fdc12cc3b1644b1221661ab5d2817e954c9ca00a586ceefae47872189d4bbc66"
+    },
+    {
+      "path": "05-tests/interactive/local.test.mjs",
+      "sha256": "e4132d2c010d4644273532f8bbd679ff814130268a43c66340db75252af3114a"
+    },
+    {
+      "path": "05-tests/interactive/mainline-failure-audit.mjs",
+      "sha256": "959b399cf75a22fdfb3b1f9bf76fcf7ef1ee360b79e038df69f89d53c269d085"
+    },
+    {
+      "path": "05-tests/interactive/manufacturing-geometry.test.mjs",
+      "sha256": "b6d6062a4e57155235ba0c87790eb2dce8f3fe12afd2ed78b9aac4603e6c4c7a"
+    },
+    {
+      "path": "05-tests/interactive/manufacturing.test.mjs",
+      "sha256": "cbcd62008b0c9fa08656f39d224f3d9e952e3a64c48181e3f9d493e67dbf64e5"
+    },
+    {
+      "path": "05-tests/interactive/mcp-transport.test.mjs",
+      "sha256": "b01b7fbd1e0a239d2b8eb4ad685341308e45a98c3507e529e9983bbf05cc8052"
+    },
+    {
+      "path": "05-tests/interactive/merge-risk.test.mjs",
+      "sha256": "603e9cb8337280abd72471a9ecca4c47a82fc6d921007d318a460fbd8e67730d"
+    },
+    {
+      "path": "05-tests/interactive/native-dispatch-args.test.mjs",
+      "sha256": "64ebb1510e5a05a5cc62890368ba3841a02d02c5545eaa543b922f179f629cd5"
+    },
+    {
+      "path": "05-tests/interactive/native-dispatch-smoke.mjs",
+      "sha256": "c13608315b30b9c73c4b5d5a9c70148ba33ec90639e5f0c81f40ba51408881a7"
+    },
+    {
+      "path": "05-tests/interactive/neck-escape.test.mjs",
+      "sha256": "c0aa29e0a89c1c237b677d185ba59a8ea0458b82bfdcd5c4b6967d265a751a32"
+    },
+    {
+      "path": "05-tests/interactive/observe-readiness.test.mjs",
+      "sha256": "63bd913ee615bc2db3c0fd62e14cc0e289393eb1a3969a3dc8307ca96569d0b1"
+    },
+    {
+      "path": "05-tests/interactive/observe.test.mjs",
+      "sha256": "b1647022d3e842dfd72e02a9c77b666832ac746bc29cc4e226f964f2c66bcac9"
+    },
+    {
+      "path": "05-tests/interactive/oval-distance.test.mjs",
+      "sha256": "2095006cee60fc32c3d126e3206d3349b2e64f746b9f9e2f62f3c53cb0f795d2"
+    },
+    {
+      "path": "05-tests/interactive/pad-heatwelding.test.mjs",
+      "sha256": "fee054adeeec8b8130a126d2b77502cd9d9ae025b6851d6c744fcf5233b6eea3"
+    },
+    {
+      "path": "05-tests/interactive/pad-polygon.test.mjs",
+      "sha256": "3f9d5d27e41a1e68620fa0d7b0d9e0f717eeac8d6eac3ef7d77db6cc82ac944d"
+    },
+    {
+      "path": "05-tests/interactive/pad-traverse-connectivity.test.mjs",
+      "sha256": "98dfc74a28eff214e927e6d2fe22fe8d8ea3421aa9fe89b05843a55329ae01bd"
+    },
+    {
+      "path": "05-tests/interactive/pair-constraints.test.mjs",
+      "sha256": "e57b4624bf9207a1390dc8b9ef485cc5523479e17796a7a0f3962e21f36991d5"
+    },
+    {
+      "path": "05-tests/interactive/phase2-audit.mjs",
+      "sha256": "8ecc1ae836d654a6dae3be0e3e8ec5413c6f8e7bb26205dbf86802ec20d22866"
+    },
+    {
+      "path": "05-tests/interactive/phase2-evidence-check.mjs",
+      "sha256": "220ff4e43f4e4076cc52f8977f5bfe6a07af44f493df57bf45701012a1c8593c"
+    },
+    {
+      "path": "05-tests/interactive/phase2-real.mjs",
+      "sha256": "304638c3ac3c2933d39d1ea75cbb2e77a3e62f1ae2eb038746e9842120cc324c"
+    },
+    {
+      "path": "05-tests/interactive/phase3-audit.mjs",
+      "sha256": "87cdd4f3912bf175f6b6e5b4e9f669f950b1b2e698824396aef8b866c65c575c"
+    },
+    {
+      "path": "05-tests/interactive/phase3-evidence-check.mjs",
+      "sha256": "611cfac3fbb5837544a8101b04e83aa6c921382e3077a407f9b739058815e672"
+    },
+    {
+      "path": "05-tests/interactive/phase3-real.mjs",
+      "sha256": "105cb9968c1f31b71bf8fd559659e3d91423e700f4bb55ae185311d5b71bba88"
+    },
+    {
+      "path": "05-tests/interactive/phase7-audit.mjs",
+      "sha256": "20011ba185492eaeacb0de5b029e05af12a9bc23f69d61b13c28b222c2b573c2"
+    },
+    {
+      "path": "05-tests/interactive/placement-bootstrap.test.mjs",
+      "sha256": "346ac23ce08f058e06f7c52b5679736eb61e64de75687788fa2205d8e1d34437"
+    },
+    {
+      "path": "05-tests/interactive/placement-only-default-connector.test.mjs",
+      "sha256": "8ef5fd383453da5a097737b86c60fb9a381a7b2b7c9cb1f49e806a6acbe99b46"
+    },
+    {
+      "path": "05-tests/interactive/placement-only-layout.test.mjs",
+      "sha256": "7dfab20fbf92fe6bb30aee21bc71121cfdb44f3afecf4b39784c760ea0d946bb"
+    },
+    {
+      "path": "05-tests/interactive/placement-only-scope.test.mjs",
+      "sha256": "333d1033ee15ebf071105104cc69dcfe6670d6daaef115970a6bd8011f368d48"
+    },
+    {
+      "path": "05-tests/interactive/placement-only.test.mjs",
+      "sha256": "8913d45decab6e312cdd00973b4fbd8e60b7800a3ebcb5cbbffaf97b8e4f955b"
+    },
+    {
+      "path": "05-tests/interactive/placement-probe.test.mjs",
+      "sha256": "a7c36879b3a8e26c50db10f30faf40730c0cb4f233b80245727abf301c280c8d"
+    },
+    {
+      "path": "05-tests/interactive/placement-source-proof.test.mjs",
+      "sha256": "057b3564498a5a4ae2968f87aea99714cb1a5c0a58a78880ef995f34246e9ce1"
+    },
+    {
+      "path": "05-tests/interactive/post-via-power-neck.test.mjs",
+      "sha256": "f9f00633c049b505fc1fbf5815f46331f1fb0c2ebfa0e1b4ed89832752f1689f"
+    },
+    {
+      "path": "05-tests/interactive/pour-footprint-inset.test.mjs",
+      "sha256": "85225be6677d6170efc442ad2296c80edea9530a23fdd13c0df4bf2120b40385"
+    },
+    {
+      "path": "05-tests/interactive/preferred-connector-defaults.test.mjs",
+      "sha256": "9c459458121c5df3795e243cd6efd69140dde1692cb7a06b42d5282026e24d7a"
+    },
+    {
+      "path": "05-tests/interactive/probe-ground-rules.js",
+      "sha256": "9083d84135077fc9445d8aa17d0fe21717ed8bafe5048795b312c828287c2a24"
+    },
+    {
+      "path": "05-tests/interactive/project-date.test.mjs",
+      "sha256": "a159e94251e42649f5a12b0ed18694e58c544408fe0306803460c0b2b5a64ba6"
+    },
+    {
+      "path": "05-tests/interactive/project-manifest.test.mjs",
+      "sha256": "a15b19d74245e8095802b7f7d567be69e63d24d0cae5a1d5fec9c78a760d99e6"
+    },
+    {
+      "path": "05-tests/interactive/project-parameter-branch.test.mjs",
+      "sha256": "093c2f797b624abc64be3ad0f3fd26652836019d8036c01e016710e4455b7ad3"
+    },
+    {
+      "path": "05-tests/interactive/project-parameter-refinement.test.mjs",
+      "sha256": "0740c2f55a1c7c4906aaa5da63d6791f26c56dfdff2f01e7e6a7bc2bd7de8938"
+    },
+    {
+      "path": "05-tests/interactive/protected-line-restoration.test.mjs",
+      "sha256": "260def03ccc536cf19806192db2d4d30ffb2da3bf70684ae8421207b619e6793"
+    },
+    {
+      "path": "05-tests/interactive/protocol.test.mjs",
+      "sha256": "c19b13f6448148e8ccbc4953ca8ee0e1f0fd9ea04707b56cd95e91320bdd9d2c"
+    },
+    {
+      "path": "05-tests/interactive/readback-refresh.test.mjs",
+      "sha256": "d44947c44d23bb4ab54715a67cbc30d45a6bab11af3d3fee260a1010f5d3454c"
+    },
+    {
+      "path": "05-tests/interactive/real-fanout-fixture.mjs",
+      "sha256": "b0e52f13a9175156c69e250586eb638cfc867e45cd613222d2ecfc911b48380f"
+    },
+    {
+      "path": "05-tests/interactive/reconstruction.test.mjs",
+      "sha256": "b2f13b147fd491acf24f50b524d341b8c471c02ebf60eeed0bdb184c10c4c6e0"
+    },
+    {
+      "path": "05-tests/interactive/recovery-limits.test.mjs",
+      "sha256": "ee3fcb9cefeeedb0165e65452064bb7ff550d9bc512aede6dcaa9f638d3ee06d"
+    },
+    {
+      "path": "05-tests/interactive/recovery.test.mjs",
+      "sha256": "3005f9bc08d0dd1a54d0a55be4ca3d01b8545a391a990bd20ebc05334c5adab5"
+    },
+    {
+      "path": "05-tests/interactive/rejection-matrix.mjs",
+      "sha256": "b032777407812678ceaa5eb7d8bb5cd7b379dd86f2005b6a1d023b12f11405b7"
+    },
+    {
+      "path": "05-tests/interactive/relation-candidates.test.mjs",
+      "sha256": "524a72dc4dd8d5796c467204e317f58c6fe0fdb0a4761514dbcfc3ac85560b77"
+    },
+    {
+      "path": "05-tests/interactive/report-accuracy.mjs",
+      "sha256": "b67b736b6cfd0ebb2d63dacb7790b68bf2a90e858da1ee8fc955934d818c2cc8"
+    },
+    {
+      "path": "05-tests/interactive/required-routing.test.mjs",
+      "sha256": "645daa0c7b1f90fbdc13560af198f2b91227ac0fd83169456b53d7711a9e5e9a"
+    },
+    {
+      "path": "05-tests/interactive/restore-additive.test.mjs",
+      "sha256": "b597af3e15a56202b8258c5b86e57a4d4100ad0e3cb1ca4a4734633efd9b681c"
+    },
+    {
+      "path": "05-tests/interactive/restore-replacement.test.mjs",
+      "sha256": "69040ca9f5351095a69b8beb660b5f669874030728c518bb9b3b51f135269be0"
+    },
+    {
+      "path": "05-tests/interactive/restore-via.test.mjs",
+      "sha256": "9e86ca56fb9afdb0e67a79563082f58d7b7f094bb359886970adb64ede621d0f"
+    },
+    {
+      "path": "05-tests/interactive/restore.test.mjs",
+      "sha256": "0c6e0d77e9c48e6c7f54022a11fcb3b50ff504a936a2dd40607dcb2fcfa802c7"
+    },
+    {
+      "path": "05-tests/interactive/roles.test.mjs",
+      "sha256": "a6a11b4b9efc0253d3c2bb740da5c61e8ee2726d3f91ca7e47435164387c314c"
+    },
+    {
+      "path": "05-tests/interactive/route-style.test.mjs",
+      "sha256": "fd4aefaafa708eb6b4f11c83a8e9d185460ff34125887bd3ecdcd093e9115b0d"
+    },
+    {
+      "path": "05-tests/interactive/routed-source-adoption.test.mjs",
+      "sha256": "d4d383f450cfb69cf411059b9952b4844bcfb0beb7fcc340d6ef80bbf5419566"
+    },
+    {
+      "path": "05-tests/interactive/routing-admission.test.mjs",
+      "sha256": "bd7822c2e1a2ebc2c3a32d7dac5a254fb3415d4ed988ee93caf7264847b1e8f3"
+    },
+    {
+      "path": "05-tests/interactive/routing-input.test.mjs",
+      "sha256": "49eb30a7a0002996be5c624df0169b1733a9ad002f8889423df5b478344a21a1"
+    },
+    {
+      "path": "05-tests/interactive/routing-quality.test.mjs",
+      "sha256": "24d203a378b4a068f492e7ea4155d41f55c3077272b497593cca3206aec03b03"
+    },
+    {
+      "path": "05-tests/interactive/routing-support.test.mjs",
+      "sha256": "f8adadab82b00f00b90584c9af18075edf6d8294c2c7e3fc56004ead7c8185cf"
+    },
+    {
+      "path": "05-tests/interactive/routing.test.mjs",
+      "sha256": "b729e94fb55efc36eda88943ed3cf58015f49a18a10a23b79ea073f3e53a488d"
+    },
+    {
+      "path": "05-tests/interactive/saved-checkpoint-recovery.test.mjs",
+      "sha256": "cac451e72a42619c541338e09da2423ead918677c59ebc3e190aeead6160fa77"
+    },
+    {
+      "path": "05-tests/interactive/service-axis.test.mjs",
+      "sha256": "6dec322917a57863fb5b12fc8239981b4271f4a7354a828d3ad3d5f14d3bebe0"
+    },
+    {
+      "path": "05-tests/interactive/session-recovery.test.mjs",
+      "sha256": "542fd7d921288f6138eb0150601c1e9f0c0ee21fc2c9b62141a59f3b60e8d213"
+    },
+    {
+      "path": "05-tests/interactive/source-evolution.test.mjs",
+      "sha256": "623938be6f84c9a2e37f17fbc494c51c877bab71b7374999d87c736c4764df38"
+    },
+    {
+      "path": "05-tests/interactive/source-layout-execution.test.mjs",
+      "sha256": "791507567bb83309cb92ade3d8a8b39741464d3cdd6f389e21adb6252197ac3c"
+    },
+    {
+      "path": "05-tests/interactive/source-layout.test.mjs",
+      "sha256": "911828774a867bc7ad8e3a3dfdb96c4d19724cc8929ff928b08007741fa952a3"
+    },
+    {
+      "path": "05-tests/interactive/stackup-project-source.test.mjs",
+      "sha256": "3fa0c7b1e7ed4df2b40e7e222ad1d58190358bbfc97eb80f3cd246766b94f019"
+    },
+    {
+      "path": "05-tests/interactive/stackup-source.test.mjs",
+      "sha256": "d559088755995d69f1a62a03c662ff8abb07979789ed1e3ffcb255f4a8825dca"
+    },
+    {
+      "path": "05-tests/interactive/stages.test.mjs",
+      "sha256": "c79cce119e244f7de1773ae461e794f9a8703d33789dbd0ced34726e585f9937"
+    },
+    {
+      "path": "05-tests/interactive/state.test.mjs",
+      "sha256": "87c6426240662278e34e89cf38fada1f1c3ad7ecb1dc358a5b531800aebe3bf0"
+    },
+    {
+      "path": "05-tests/interactive/static-scan.mjs",
+      "sha256": "57f5649702bf6ea8ae08cd6dfd0e3915a96811a65c5ae80b9c1f15d8c3c3f6ca"
+    },
+    {
+      "path": "05-tests/interactive/status.test.mjs",
+      "sha256": "63d84e7fcc38eaf0b9c1f7b39dfbb5d90579f4a95f2478146e9d2b0d23b4b1c3"
+    },
+    {
+      "path": "05-tests/interactive/stm32-layout-audit.mjs",
+      "sha256": "3d83bc0bb0d7bf65e1cee14f7f05426005afc338b06d8d5b27d6b0e9e6754bd6"
+    },
+    {
+      "path": "05-tests/interactive/suggest-actions.test.mjs",
+      "sha256": "62ef0a62a5168e93defd188005a75a8845b0a4970c18396aa9c725fc9d5b42e7"
+    },
+    {
+      "path": "05-tests/interactive/suggestion-memory.test.mjs",
+      "sha256": "4de2d0678cc8bc5a96844de70ccc03c05679ffb10f96a90e68c1b818a0f7309f"
+    },
+    {
+      "path": "05-tests/interactive/undo-proof.test.mjs",
+      "sha256": "59462175c8c509fbdc3b70e3d91975fa89e8f02aa2fe60d22816a764c98753dc"
+    },
+    {
+      "path": "05-tests/interactive/unrouted-component-on-routed-board.test.mjs",
+      "sha256": "bbb55fabd019f8faae4008a4b512ec92cc551ba9dd2dd13c8526b3c03cb4321f"
+    },
+    {
+      "path": "05-tests/interactive/verify-native-file.mjs",
+      "sha256": "90e8d83c6182a3dae270a3822dd3a228f5c930e4f58afe7dc6089c606ae35712"
+    },
+    {
+      "path": "05-tests/interactive/verify-source-integrity.mjs",
+      "sha256": "993b0db5faaf6543e43cc068c5820d060d6ac0a70ff7d7ef2d735333a2eb01c6"
+    },
+    {
+      "path": "05-tests/interactive/versions.test.mjs",
+      "sha256": "c86b935cd1910b31d2062401f34aa8c80d07d1f4a65ead1066f47aace3d5953d"
+    },
+    {
+      "path": "05-tests/interactive/via-exact-observe.test.mjs",
+      "sha256": "c06080125b6408035c100ece7b9a9029130f4233922785dce35f172fc4a2b690"
+    },
+    {
+      "path": "05-tests/placement/multi-project.mjs",
+      "sha256": "2e3277b066816e6978c5a9044ce3985c058f30a645c5f0f47cad953bff6e9284"
+    },
+    {
+      "path": "05-tests/run-all.ps1",
+      "sha256": "06acc5db51c41c947459d7d8c2032725ae79258b2fbdc7baa9c0eae8df1ab535"
+    },
+    {
+      "path": "05-tests/run-historical.mjs",
+      "sha256": "1bff7ef3026687c48672d6a83b910b9cfb90ba2e51c862336727502bc1a39fdf"
+    },
+    {
+      "path": "05-tests/run-portable.mjs",
+      "sha256": "17552e29ed1e616a199020b9abeef2859a2c2e963892f8967d6b544a1f632226"
+    },
+    {
+      "path": "05-tests/run-workflow.mjs",
+      "sha256": "82b6c486d62dc8a03e65e14f6fe2b9253293d871893c603ddf667afa86e0477a"
+    },
+    {
+      "path": "05-tests/test-classification.json",
+      "sha256": "a4a086cd3b0050cdb07499b6a9ad1021c8017b865ba62f89dab9af23dc0b62bf"
+    },
+    {
+      "path": "06-docs/README.md",
+      "sha256": "ae22abfe874445da2bd99c2517d53af99bf3244983c5abff361f568668aeb69b"
+    },
+    {
+      "path": "06-docs/architecture/PCB布线调用流程说明.md",
+      "sha256": "a12febe369476133b89078e2283ec590d547b6600d6be397dd36ad84b0329f80"
+    },
+    {
+      "path": "06-docs/architecture/render-pcb-role-flow.py",
+      "sha256": "02d0a50450d4472045c514e198e5d52ab592e74e7c64ca0c3cb01fcd8ccfe2a2"
+    },
+    {
+      "path": "06-docs/architecture/模型无关PCB执行与验收方案-2026-10-22.md",
+      "sha256": "2d5f27d0637a36ad8476addedf80920b8f22c3abe4fde484c74660d023ea4759"
+    },
+    {
+      "path": "06-docs/architecture/通用PCB生成工作流.md",
+      "sha256": "4c2f8e506bc8c6d5f3a76809708c059c21886a29adc99894db32eff80584e706"
+    },
+    {
+      "path": "06-docs/design/AI交互式PCB工作流-实施计划-2026-10-27.md",
+      "sha256": "8e83ebe0ebc36f6ea121e4e17fa6d1b00d07750d2fcb86d275ed1a0ffeb53032"
+    },
+    {
+      "path": "06-docs/design/AI交互式PCB工作流-布局审阅与持续调整产品计划-2026-10-28.md",
+      "sha256": "85dc26ff0bfa8a863fa852d14c3785d439741f22f8618302f02e61a36e42ea70"
+    },
+    {
+      "path": "06-docs/design/AI交互式PCB工作流-用户需求说明书-2026-10-27.md",
+      "sha256": "c3b2cca8512cde41ced07381a6525e29cfb178ee66e8c568cf91aa16233337aa"
+    },
+    {
+      "path": "06-docs/design/AI交互式PCB工作流-第二阶段实施记录-2026-10-28.md",
+      "sha256": "fc839c9cc0c8ca419de7161bf1d5a73ac76fdba6c4195272cc1bc61958f6936b"
+    },
+    {
+      "path": "06-docs/design/PCB布局与连接通用工作流.md",
+      "sha256": "f2b2aa61148fd07d69515144daa6647e9cdc9cd909a5d12b4966e210e4108df3"
+    },
+    {
+      "path": "06-docs/design/原理图自动布局分析.md",
+      "sha256": "cc69915733065a310c7c9ad3fa2b1587acaa4142b7523e1aa5dcb4b8e5737906"
+    },
+    {
+      "path": "06-docs/design/原理图连线与标签纪律.md",
+      "sha256": "46072fe952b43407ee8d84a12e143a2e3e7bfadf1008a69e8ad5eeb8e72c78e4"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "aae3e886d1b1a48bc4590ec6c4cdd677a57159d9202d4a840a4fb4de6e1cff2d"
+    },
+    {
+      "path": "DSH-START-HERE.md",
+      "sha256": "86b389f40d9a8eddfa32595b780dfeac4c231c6cc615ee24e4a7f37db1b02bc8"
+    },
+    {
+      "path": "INTERACTIVE-START-HERE.md",
+      "sha256": "7bec27c614ece267a847ff28ecd7b78ad03c1cbb49672c5a7181bb6892413f76"
+    },
+    {
+      "path": "README.md",
+      "sha256": "0372d607eb025c806055edc9034d5eea7a08d61e293dfbcc9c3f6c20d23924e9"
+    },
+    {
+      "path": "docs/FUSION.md",
+      "sha256": "f108afa8a4a3e011aaf23b853b6acd5e994cfc512ff0a6c8cfa30dc1022e7cc6"
+    },
+    {
+      "path": "docs/SOURCE-MAP.md",
+      "sha256": "812aa5fb4c9a9f199a98379288cd94658d415ed62a486e279eedca711d999dcc"
+    },
+    {
+      "path": "docs/fusion-sources.json",
+      "sha256": "b48aecc0de87e117ceb32921d86439ebdf32ac0373426a4c122519d5ba08dd99"
+    },
+    {
+      "path": "pcb-agent-session.mjs",
+      "sha256": "d3fc21f1cbc73e6ca41048f8700ecbc680f0ae5e340bd02e893bd76518f6d521"
+    },
+    {
+      "path": "pcb-agent.mjs",
+      "sha256": "98a29e44381ecc54df3ebafdcbcf2ee9d0238f893dbc3768d03378d71b7d85f0"
+    },
+    {
+      "path": "pcb-task.mjs",
+      "sha256": "21ecf307cfbf4944528a017424e80feece12c7b2f9623e4195bb25bb365b7c59"
+    },
+    {
+      "path": "skills/pcb-workflow/SKILL.md",
+      "sha256": "5fcbbf31b89bafc63afa5a655dff056119f5aa69763993e2995bbed18047491a"
+    },
+    {
+      "path": "skills/pcb-workflow/references/auto-routing-optimization.md",
+      "sha256": "cd0bcb35d979c11d419132392c04a91873319670511bcfc6e8f44c4f2349b5d8"
+    },
+    {
+      "path": "skills/pcb-workflow/references/geometry-conventions.md",
+      "sha256": "1270775eccc73a9621ab51d279bb43d265d4485abd3ff9a76a92ea40bf9e0f7a"
+    },
+    {
+      "path": "skills/pcb-workflow/references/layout-checklist.md",
+      "sha256": "b14f96e61ecd272a557f813a9c133605461f00291960a4415b8531d1dceb8d64"
+    },
+    {
+      "path": "skills/pcb-workflow/references/liangshun/algorithm-triggers.md",
+      "sha256": "957a00ec7186ff3219330a2ac7ec2920e2293fc68327b173371b599a853aa51a"
+    },
+    {
+      "path": "skills/pcb-workflow/references/liangshun/board-reading.md",
+      "sha256": "6dbc112e277d0403aebdfce1fdb86f16b3781a09c3b12d295f3d77c13fa7186d"
+    },
+    {
+      "path": "skills/pcb-workflow/references/liangshun/board-spec-schema.md",
+      "sha256": "e88c612c918c10775b22e01384db14219347cb592f03ba4c1463bbe5975004ae"
+    },
+    {
+      "path": "skills/pcb-workflow/references/liangshun/constraint-primitives.md",
+      "sha256": "e30171f03c01567664fdc914a40d6ae7960bbee3b43e4ea010a7aae3ac346547"
+    },
+    {
+      "path": "skills/pcb-workflow/references/liangshun/failure-playbook.md",
+      "sha256": "cbef28ef607fc2db0798c527fa48675d2824237b947099539a5e2884aa8d4715"
+    },
+    {
+      "path": "skills/pcb-workflow/references/liangshun/layout.md",
+      "sha256": "16719f0d37f4570a5991875d156c54b571ddfc940b271165d9b08bd8358ec79a"
+    },
+    {
+      "path": "skills/pcb-workflow/references/liangshun/methodology.md",
+      "sha256": "89ad70d73ef85c61bd4bcd5bce2cdd72d4898b3353404ad0f464721ff96dce7e"
+    },
+    {
+      "path": "skills/pcb-workflow/references/liangshun/placement-method.md",
+      "sha256": "91c7f535c2bd23ea8922e64f070fab357973ba4010100bb13d1f84d722d32f8a"
+    },
+    {
+      "path": "skills/pcb-workflow/references/liangshun/routing.md",
+      "sha256": "09ad218fb84977f4fd80f20e10c77470e71abf83f871bc13cd03e74655ae41f2"
+    },
+    {
+      "path": "skills/pcb-workflow/references/routing-judgment.md",
+      "sha256": "2b4dfbd15f21864f74ae36119cdb6cba82abdaf5c49f1e7c5e47764524feb582"
+    },
+    {
+      "path": "嘉立创CLI命令集/01-CLI基础与全局/00-总览与快速上手.md",
+      "sha256": "428826c69546769be31a4468a91eaeb25cddcb3821446d7ffd8ae9eafc2e9119"
+    },
+    {
+      "path": "嘉立创CLI命令集/01-CLI基础与全局/01-全局选项与帮助搜索.md",
+      "sha256": "d63d686b3800a9ca71d5f988f76032c57cbd7d6a227a9fe4e4f69da208c3d95d"
+    },
+    {
+      "path": "嘉立创CLI命令集/01-CLI基础与全局/02-doctor端点探测.md",
+      "sha256": "83a0308aa19dd4b118c1da3e44372549654dc81c8e37d8ea79ad065b7f9a01a8"
+    },
+    {
+      "path": "嘉立创CLI命令集/02-会话管理/open.md",
+      "sha256": "3b4da24be42eca51553ee4afbc36d55032f45100e5429454c67961b6682bfc33"
+    },
+    {
+      "path": "嘉立创CLI命令集/02-会话管理/session-list-close-abort.md",
+      "sha256": "739af8fcf1ee2276460e9e186ca9e5314e9a005b6967f590f3cc1a54bc3d958c"
+    },
+    {
+      "path": "嘉立创CLI命令集/02-会话管理/stop与activate.md",
+      "sha256": "af29ca1cbffffe7970c0f9d7b789a9abc3034503af4ed3615f8b48a6c237bd85"
+    },
+    {
+      "path": "嘉立创CLI命令集/03-代码执行invoke/invoke.md",
+      "sha256": "4bba2f12794108169a9096323c20a50b496346836f47a3cb723218a548e3193a"
+    },
+    {
+      "path": "嘉立创CLI命令集/04-API文档查询doc/00-doc命令族总览.md",
+      "sha256": "451ba7ef45fb3d85875fee1843f2efbbb14f8898c0215bde1a8da933ee5b206e"
+    },
+    {
+      "path": "嘉立创CLI命令集/04-API文档查询doc/01-doc-api.md",
+      "sha256": "d9479bfb0236a839dbf20f486a1908cb5d1de5d14881c07308d32d42135a2c29"
+    },
+    {
+      "path": "嘉立创CLI命令集/04-API文档查询doc/02-doc-external.md",
+      "sha256": "1c4e4f14193ee2cf7132478ec5eaaed452f9cae3b7c15c878c512b60b139c5b5"
+    },
+    {
+      "path": "嘉立创CLI命令集/04-API文档查询doc/03-doc-format.md",
+      "sha256": "419adb4edb13ac72c06f5960418d972de27098a3059fa9f8d838606fe359e6d3"
+    },
+    {
+      "path": "嘉立创CLI命令集/05-MCP服务器模式/mcp-stdio-http.md",
+      "sha256": "badd47eda1586131fbe6c5db2d449418483b0b90767d4802c8d517213adb1de1"
+    },
+    {
+      "path": "嘉立创CLI命令集/06-扩展API-工程与文档树/01-DMT_Project.md",
+      "sha256": "650941af17f473703910c4dc72c033fdc5fd751b7be9e58bacd637f99c846ef7"
+    },
+    {
+      "path": "嘉立创CLI命令集/06-扩展API-工程与文档树/02-DMT_Board-Schematic-Pcb.md",
+      "sha256": "454aff6031fcb1f46487a621d5efd6e5331a2f1e5aadc941f38043601668d62d"
+    },
+    {
+      "path": "嘉立创CLI命令集/06-扩展API-工程与文档树/03-DMT_EditorControl.md",
+      "sha256": "3d99f7383a45e3c7eaae635da8c9dbe4511c496e5c72306649113bbe9fe6fe51"
+    },
+    {
+      "path": "嘉立创CLI命令集/07-扩展API-器件库/01-LIB_LibrariesList.md",
+      "sha256": "6c98cf87f33b9268c87c4c40d5959ced108b14259f8ccb40a4d749f0f8611691"
+    },
+    {
+      "path": "嘉立创CLI命令集/07-扩展API-器件库/02-LIB_Device.md",
+      "sha256": "ce0412255ae88cb99a61a1cd989fec94785e3d6d697b260db8388e9be4aba06c"
+    },
+    {
+      "path": "嘉立创CLI命令集/08-扩展API-原理图/00-原理图API总览与坐标约定.md",
+      "sha256": "5911cc98f59208c3a557cecd7bbd95fb087ad72364617c81f52f2104ee30757e"
+    },
+    {
+      "path": "嘉立创CLI命令集/08-扩展API-原理图/01-SCH_PrimitiveComponent.md",
+      "sha256": "fe0f7f56444147d7a76b833cfed1e6ebc086e119bb820a3af8033447706b75dd"
+    },
+    {
+      "path": "嘉立创CLI命令集/08-扩展API-原理图/02-SCH_PrimitiveWire.md",
+      "sha256": "2d6b78eabdeaea9b2408544508cbd096e2861a512dbf3f1abcabb779e4b7a615"
+    },
+    {
+      "path": "嘉立创CLI命令集/08-扩展API-原理图/03-SCH_Document与SCH_Drc.md",
+      "sha256": "2b5bae59d40fc9ee294bb2f3875df034c1e225537c9bf562f4ec4e0e699e89a9"
+    },
+    {
+      "path": "嘉立创CLI命令集/08-扩展API-原理图/04-SCH_ManufactureData.md",
+      "sha256": "f58b658149999e0dc1f65a2d6525afc6f19076c2fbed040662612d7cf0312dc9"
+    },
+    {
+      "path": "嘉立创CLI命令集/09-扩展API-PCB/00-PCB-API总览与图层约定.md",
+      "sha256": "30ac5a12fd4e6d496f0cd71bf232fc166ebed6fca099c1b54cb2ad9c64246dc7"
+    },
+    {
+      "path": "嘉立创CLI命令集/09-扩展API-PCB/01-PCB_Primitive图元类.md",
+      "sha256": "d251e23043df8d6c832a8160e40851642132e0c40ba85d7a9bede6065f38222e"
+    },
+    {
+      "path": "嘉立创CLI命令集/09-扩展API-PCB/02-PCB_Document.md",
+      "sha256": "711f5ee14733ad1ffce680ee6a932a592d615901b704c84fd3b328ccaebc4eed"
+    },
+    {
+      "path": "嘉立创CLI命令集/09-扩展API-PCB/03-PCB_Drc与PCB_Net.md",
+      "sha256": "6f9e81ea25b614b284734127e0682c97599f4ef495cd7664076db2b62164163c"
+    },
+    {
+      "path": "嘉立创CLI命令集/09-扩展API-PCB/04-PCB_ManufactureData.md",
+      "sha256": "651db693679217c69b75d541b789151e29179c3af20bbb893267ba7b9fe6ccbb"
+    },
+    {
+      "path": "嘉立创CLI命令集/10-扩展API-系统/01-SYS_FileSystem.md",
+      "sha256": "1a0005c334436cc8f3dab1d30ce64d6ebfa5322d3558fc86b52359f375646b76"
+    },
+    {
+      "path": "嘉立创CLI命令集/10-扩展API-系统/02-SYS_Environment与其他SYS.md",
+      "sha256": "879dd64ca58821dcf3225566b245ad96b55aff4cbb884923e6d880da35a3a374"
+    },
+    {
+      "path": "嘉立创CLI命令集/11-工程文件格式eprj3/00-eprj3工程结构.md",
+      "sha256": "a63d75a020160dfc78c38f6b99645cb31e3402d7019c763af765b50b1ec11882"
+    },
+    {
+      "path": "嘉立创CLI命令集/11-工程文件格式eprj3/01-记录格式.md",
+      "sha256": "b798bfb954fe64d0ced1124d7cafa6d5eb6110799450b1b423b75734cefa32ef"
+    },
+    {
+      "path": "嘉立创CLI命令集/11-工程文件格式eprj3/02-多文档结构与esch2编写.md",
+      "sha256": "e672907ec587fdbed1bd7113f90cf6183e9da646932aca5e79a13891c1f579b7"
+    },
+    {
+      "path": "嘉立创CLI命令集/11-工程文件格式eprj3/03-epcb2编写.md",
+      "sha256": "8687ea549544d6329689e12349c907a66da787c7c585bea5280e5c9dcf500115"
+    },
+    {
+      "path": "嘉立创CLI命令集/12-实战流程与速查/00-原理图全流程实战.md",
+      "sha256": "b3ede67fc19c55e0cb4ba82637d8f61eb2773b4343e3c2fda5b60c24a30da102"
+    },
+    {
+      "path": "嘉立创CLI命令集/12-实战流程与速查/01-PCB全流程实战.md",
+      "sha256": "275d499016f2b6c3d51c37a34f9bf1adf0b26da68860831c4b835c6c62ad9e84"
+    },
+    {
+      "path": "嘉立创CLI命令集/12-实战流程与速查/02-速查表与最佳实践.md",
+      "sha256": "369ed13b45981c02a3769df794e79ad9dfb950b28942003198522bec635e9133"
+    },
+    {
+      "path": "嘉立创CLI命令集/README.md",
+      "sha256": "7d63baf1ab5857c31cdb48b6386a9e5da33da05be4fc9190b53076ec9f3508ed"
+    },
+    {
+      "path": "02-pcb-generator/assets/runtime/workflow/config.json",
+      "sha256": "9ee6ee31f6e9535850781d60dde879e55e433c2baf9988bbf4ac34135dd21597",
+      "generated": true
+    }
+  ],
+  "excludedHistoricalTests": [
+    {
+      "file": "02-pcb-generator/assets/runtime/scripts/tests/placement-intent.test.mjs",
+      "reason": "真实工程（c51 开发板 / STM32F407）原生布局夹具，按规则不导入"
+    },
+    {
+      "file": "05-tests/interactive/bundle-meander.test.mjs",
+      "reason": "真实 FPGA 任务脚本，按规则不导入"
+    },
+    {
+      "file": "05-tests/interactive/continuation.test.mjs",
+      "reason": "历史运行产物（真实 F407 板）"
+    },
+    {
+      "file": "05-tests/interactive/fanout-cache.test.mjs",
+      "reason": "历史运行产物（真实 F407 板）"
+    },
+    {
+      "file": "05-tests/interactive/footprint-boundary.test.mjs",
+      "reason": "真实工程（COMHUB）布线夹具，按规则不导入"
+    },
+    {
+      "file": "05-tests/interactive/layout-baseline.test.mjs",
+      "reason": "历史运行产物（真实 F407 板）"
+    },
+    {
+      "file": "05-tests/interactive/routing-admission.test.mjs",
+      "reason": "历史运行产物与真实任务记录"
+    },
+    {
+      "file": "05-tests/interactive/routing-quality.test.mjs",
+      "reason": "真实工程布线质量回归夹具，按规则不导入"
+    },
+    {
+      "file": "02-pcb-generator/assets/runtime/scripts/tests/connector-orientation.test.mjs",
+      "reason": "Project-derived connector fixture is not distributed; synthetic connector/origin tests remain in the portable suite."
+    }
+  ],
+  "machineConfigNote": "Set LCEDA_EXE/LCEDA_DATA_DIR/LCEDA_PROJECT_DIR per host; machine paths are not included."
+}

@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pcb-edge-mount-allowances/v1",
+  "$comment": "Schema for pcb.edgeMountAllowances. The project must also declare nonnegative pcb.holeToEdgeClearanceMil. Runtime validation additionally proves polygon geometry, current source/evidence bindings and native board thickness.",
+  "type": "array",
+  "items": { "$ref": "#/$defs/allowance" },
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "text": { "type": "string", "minLength": 1 },
+    "point": {
+      "type": "array", "minItems": 2, "maxItems": 2,
+      "items": { "type": "number" }
+    },
+    "polygon": {
+      "type": "array", "minItems": 4, "maxItems": 128,
+      "uniqueItems": true, "items": { "$ref": "#/$defs/point" },
+      "$comment": "Boundary vertices in order, without a repeated closing point. Body and board must be orthogonal; allowance must be rectangular."
+    },
+    "allowance": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "ref", "scope", "expectedFootprint", "expectedOutlineSha256", "expectedPose", "bodyGeometry", "allowedOutsideMaterial", "requiredBoardThicknessMil", "reason"],
+      "properties": {
+        "id": { "$ref": "#/$defs/text" },
+        "ref": { "$ref": "#/$defs/text" },
+        "scope": { "const": "body-only" },
+        "expectedFootprint": {
+          "type": "object", "additionalProperties": false,
+          "required": ["uuid", "geometrySha256"],
+          "properties": {
+            "uuid": { "$ref": "#/$defs/text" },
+            "geometrySha256": { "$ref": "#/$defs/sha256" }
+          }
+        },
+        "expectedOutlineSha256": { "$ref": "#/$defs/sha256" },
+        "expectedPose": {
+          "type": "object", "additionalProperties": false,
+          "required": ["xMil", "yMil", "rotationDeg", "layerId"],
+          "properties": {
+            "xMil": { "type": "number" },
+            "yMil": { "type": "number" },
+            "rotationDeg": { "type": "number" },
+            "layerId": { "enum": [1, 2] }
+          }
+        },
+        "bodyGeometry": {
+          "type": "object", "additionalProperties": false,
+          "required": ["coordinateSpace", "polygon", "evidence"],
+          "properties": {
+            "coordinateSpace": { "const": "footprint-local-mil" },
+            "polygon": { "$ref": "#/$defs/polygon" },
+            "evidence": {
+              "type": "object", "additionalProperties": false,
+              "required": ["path", "sha256", "locator"],
+              "properties": {
+                "path": { "$ref": "#/$defs/text" },
+                "sha256": { "$ref": "#/$defs/sha256" },
+                "locator": { "$ref": "#/$defs/text" }
+              }
+            }
+          }
+        },
+        "allowedOutsideMaterial": {
+          "type": "object", "additionalProperties": false,
+          "required": ["coordinateSpace", "polygon"],
+          "properties": {
+            "coordinateSpace": { "const": "board-mil" },
+            "polygon": { "$ref": "#/$defs/polygon" }
+          }
+        },
+        "requiredBoardThicknessMil": { "type": "number", "exclusiveMinimum": 0 },
+        "boardThicknessToleranceMil": { "type": "number", "minimum": 0 },
+        "reason": { "$ref": "#/$defs/text" }
+      }
+    }
+  }
+}

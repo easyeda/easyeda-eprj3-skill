@@ -1,0 +1,272 @@
+{
+  "name": "breathing-led-stm32",
+  "description": "STM32F103C8T6 最小系统呼吸灯板：ME6211C33 5V→3.3V LDO、8MHz 晶振（12pF 负载电容对）、NRST 复位（按键+100nF）、BOOT0 10k 下拉、SWD 四针、PA0=TIM2_CH1 经 1kΩ 驱动呼吸 LED（需烧录 PWM 固件后生效）、3V3 上电指示灯。VDDA/VBAT 接 3V3；未用 GPIO 悬空。全部网络 ≥2 引脚，无单脚网。引脚端点为锚点字符串（运行时按实摆坐标解析，抗脏引脚平移），折点为显式正交坐标。",
+  "project": {
+    "friendlyName": "wei-breathing-led",
+    "slug": "wei-breathing-led",
+    "description": "STM32F103C8T6 minimal system breathing-LED board with LDO, 8MHz crystal, SWD and power indicator"
+  },
+  "components": [
+    {
+      "ref": "U1",
+      "part": "STM32F103C8T6",
+      "lcsc": "C8734",
+      "value": "STM32F103C8T6"
+    },
+    {
+      "ref": "U2",
+      "part": "ME6211C33M5G-N",
+      "lcsc": "C82942",
+      "value": "ME6211C33 3.3V"
+    },
+    {
+      "ref": "X1",
+      "part": "XL2EL89COI-111YLC-8M",
+      "lcsc": "C2973805",
+      "value": "8MHz"
+    },
+    {
+      "ref": "C1",
+      "part": "CC0603KRX7R9BB104",
+      "lcsc": "C14663",
+      "value": "100nF"
+    },
+    {
+      "ref": "C2",
+      "part": "CC0603KRX7R9BB104",
+      "lcsc": "C14663",
+      "value": "100nF"
+    },
+    {
+      "ref": "C3",
+      "part": "CC0603KRX7R9BB104",
+      "lcsc": "C14663",
+      "value": "100nF"
+    },
+    {
+      "ref": "C4",
+      "part": "CC0603KRX7R9BB104",
+      "lcsc": "C14663",
+      "value": "100nF"
+    },
+    {
+      "ref": "C5",
+      "part": "CL05A105KP5NNNC",
+      "lcsc": "C14445",
+      "value": "1uF"
+    },
+    {
+      "ref": "C6",
+      "part": "CL05A105KP5NNNC",
+      "lcsc": "C14445",
+      "value": "1uF"
+    },
+    {
+      "ref": "C7",
+      "part": "CC0603KRX7R9BB104",
+      "lcsc": "C14663",
+      "value": "100nF"
+    },
+    {
+      "ref": "C8",
+      "part": "0402CG120J500NT",
+      "lcsc": "C1547",
+      "value": "12pF"
+    },
+    {
+      "ref": "C9",
+      "part": "0402CG120J500NT",
+      "lcsc": "C1547",
+      "value": "12pF"
+    },
+    {
+      "ref": "C10",
+      "part": "CC0603KRX7R9BB104",
+      "lcsc": "C14663",
+      "value": "100nF"
+    },
+    {
+      "ref": "R1",
+      "part": "0603WAF1001T5E",
+      "lcsc": "C21190",
+      "value": "1kΩ"
+    },
+    {
+      "ref": "R2",
+      "part": "0603WAF1001T5E",
+      "lcsc": "C21190",
+      "value": "1kΩ"
+    },
+    {
+      "ref": "R3",
+      "part": "0603WAF1002T5E",
+      "lcsc": "C25804",
+      "value": "10kΩ"
+    },
+    {
+      "ref": "D1",
+      "part": "LED_0603-R",
+      "lcsc": "C9900008255",
+      "value": "LED-RED"
+    },
+    {
+      "ref": "D2",
+      "part": "LED_0603-R",
+      "lcsc": "C9900008255",
+      "value": "LED-RED"
+    },
+    {
+      "ref": "SW1",
+      "part": "TS-1101-B-W",
+      "lcsc": "C9900014593",
+      "value": "RESET"
+    },
+    {
+      "ref": "H1",
+      "part": "PZ254V-11-04P",
+      "lcsc": "C2691448",
+      "value": "SWD"
+    },
+    {
+      "ref": "J1",
+      "part": "PZ254V-11-02P",
+      "lcsc": "C492401",
+      "value": "PWR-5V"
+    }
+  ],
+  "nets": [
+    {
+      "name": "P5V",
+      "pins": [
+        "J1.1",
+        "U2.1",
+        "U2.3",
+        "C5.1"
+      ],
+      "exactNet": "P5V"
+    },
+    {
+      "name": "GND",
+      "pins": [
+        "J1.2",
+        "U2.2",
+        "C5.2",
+        "C6.1",
+        "C7.1",
+        "C1.1",
+        "C2.1",
+        "C3.1",
+        "C4.1",
+        "X1.2",
+        "X1.4",
+        "U1.8",
+        "U1.23",
+        "U1.35",
+        "U1.47",
+        "D1.1",
+        "D2.1",
+        "SW1.1",
+        "C10.2",
+        "R3.2",
+        "C8.2",
+        "C9.2",
+        "H1.4"
+      ],
+      "exactNet": "GND"
+    },
+    {
+      "name": "3V3",
+      "pins": [
+        "U2.5",
+        "C6.2",
+        "C7.2",
+        "C1.2",
+        "C2.2",
+        "C3.2",
+        "C4.2",
+        "U1.1",
+        "U1.9",
+        "U1.24",
+        "U1.36",
+        "U1.48",
+        "H1.3",
+        "R2.1"
+      ],
+      "exactNet": "3V3"
+    },
+    {
+      "name": "OSC_IN",
+      "pins": [
+        "X1.1",
+        "U1.5",
+        "C8.1"
+      ]
+    },
+    {
+      "name": "OSC_OUT",
+      "pins": [
+        "X1.3",
+        "U1.6",
+        "C9.1"
+      ]
+    },
+    {
+      "name": "NRST",
+      "pins": [
+        "U1.7",
+        "C10.1",
+        "SW1.2"
+      ]
+    },
+    {
+      "name": "BOOT0",
+      "pins": [
+        "U1.44",
+        "R3.1"
+      ]
+    },
+    {
+      "name": "PWM_PA0",
+      "pins": [
+        "U1.10",
+        "R1.1"
+      ]
+    },
+    {
+      "name": "LED_A",
+      "pins": [
+        "R1.2",
+        "D1.2"
+      ]
+    },
+    {
+      "name": "SWDIO",
+      "pins": [
+        "U1.34",
+        "H1.1"
+      ]
+    },
+    {
+      "name": "SWCLK",
+      "pins": [
+        "U1.37",
+        "H1.2"
+      ]
+    },
+    {
+      "name": "PWR_LED",
+      "pins": [
+        "R2.2",
+        "D2.2"
+      ]
+    }
+  ],
+  "pcb": {
+    "routingProps": {
+      "layers": [
+        1,
+        2
+      ]
+    }
+  }
+}

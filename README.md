@@ -1,5 +1,8 @@
 # EasyEDA Pro eprj3 Skill
 
+完整的 [Naw + LiangShun 布局布线融合版](workflows/naw-liangshun/docs/FUSION.md)
+位于 `workflows/naw-liangshun/`，包含候选算法、方法论、受控执行和独立回归；根目录默认流程继续保留。
+
 从电路定义和 **AI 显式布局布线**生成、编辑和检查嘉立创 EDA 专业版（EasyEDA Pro）`.eprj3` 工程。
 
 - **原理图**：AI 以资深电子工程师的角色设计符号位置、旋转、导线、电源符号及端口。

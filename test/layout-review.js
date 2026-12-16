@@ -136,6 +136,19 @@ try {
   assert.deepEqual(codes(review(groupNoCopper.design, groupNoCopper.geometry)), ['R103']);
 
   // 10. the scope strings never claim more than the check proves
+  const turn=structuredClone(fixedOk);turn.design.pcbSpec.review.fixed.R1[2]=360;
+  assert.deepEqual(codes(review(turn.design,turn.geometry)),[]);
+  const noSkew=structuredClone(skew);delete noSkew.design.pcbSpec.review.pairMaxSkewMil;
+  assert.ok(review(noSkew.design,noSkew.geometry).skipped.some(s=>s.rule==='R104'));
+  const samePair=structuredClone(skew);samePair.design.expect.pairs=[['LINK','LINK']];
+  assert.ok(codes(review(samePair.design,samePair.geometry)).includes('R005'));
+  const sameGroup=structuredClone(group);sameGroup.design.pcbSpec.review.lengthGroups[0].nets=['LINK','LINK'];
+  assert.ok(codes(review(sameGroup.design,sameGroup.geometry)).includes('R005'));
+  const thin={footprints:['A','B'].map(ref=>({ref,bbox:{x1:-1,y1:-1,x2:1,y2:1},pads:[{num:'1',net:'N',at:[0,0],width:100,height:2}]}))};
+  const rotated={board:{width:1000,height:1000},pcbSpec:{place:{A:[200,200,45],B:[200,210,45]},review:{services:[{from:'A.1',to:'B.1',maxDistanceMil:1}]}}};
+  assert.deepEqual(codes(review(rotated,thin)),['R003']);
+  const rulesCli=spawnCaptured(process.execPath,[path.join(root,'scripts/layout-review.js'),'--rules'],{cwd:root});
+  assert.equal(rulesCli.status,0,rulesCli.stderr);
   const scope = review(rowOk.design, rowOk.geometry).scope;
   assert.match(scope.routing, /not a differential-pair, impedance/);
   assert.match(scope.placement, /not a placement engine/);

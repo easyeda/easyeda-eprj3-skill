@@ -1,0 +1,1 @@
+{"schema":"pcb-interactive-suggest/v1","kind":"routing_grid","input":{"schema":"pcb-fusion-routing/v1","nets":["SIGNAL"],"layers":[1],"gridMil":10,"timeoutMs":10000}}

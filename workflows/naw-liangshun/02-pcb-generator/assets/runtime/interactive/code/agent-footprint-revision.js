@@ -1,0 +1,30 @@
+const A=__CLI__.args;
+const parse=s=>s.split('\n').filter(s=>s.trim()).map(line=>{const p=line.split('|');return {line,head:JSON.parse(p[0]),body:JSON.parse(p[2])};});
+const canonical=s=>parse(s).map(r=>{const h={...r.head},b={...r.body};delete h.ticket;if(h.type==='DOCHEAD')for(const k of ['client','version','updateTime'])delete b[k];return {key:h.type+':'+h.id,head:h,body:b};}).sort((a,b)=>a.key.localeCompare(b.key));
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const ready=async tab=>{if(!tab||!await eda.dmt_EditorControl.waitForDocumentReady(tab,45000))throw Error('Revision document not ready');};
+const project=await eda.dmt_Project.getCurrentProjectInfo();
+if(project?.data?.[0]?.pcb?.uuid!==A.pcbUuid)throw Error('Wrong revision PCB');
+await ready(await eda.dmt_EditorControl.openDocument(A.pcbUuid));
+const pcbBefore=await eda.sys_FileManager.getDocumentSource();
+const tab=await eda.dmt_EditorControl.openLibraryDocument(project.uuid,'4',A.footprintUuid);
+if(tab!==A.footprintUuid+'@'+project.uuid)throw Error('Wrong local footprint tab');
+await ready(tab);
+const before=await eda.sys_FileManager.getDocumentSource(),rows=parse(before);
+const header=rows.find(r=>r.head.type==='DOCHEAD')?.body;
+if(header?.uuid!==A.footprintUuid||header.docType!=='PCB')throw Error('Wrong local footprint source');
+for(const target of A.remove){
+  const hits=rows.filter(r=>r.head.type===target.type&&r.head.id===target.id);
+  if(hits.length!==1)throw Error('Mounting target ambiguous');
+  for(const k of ['layerId','path','width','netName','locked',...(target.type==='FILL'?['fillStyle']:[])])if(!same(hits[0].body[k],target.body[k]))throw Error('Mounting target changed: '+k);
+}
+const wanted=rows.filter(r=>!A.remove.some(t=>r.head.type===t.type&&r.head.id===t.id)).map(r=>r.line).join('\n')+'\n';
+const setDocumentSource=await eda.sys_FileManager.setDocumentSource(wanted);
+if(setDocumentSource!==true||!same(canonical(wanted),canonical(await eda.sys_FileManager.getDocumentSource())))throw Error('Footprint source write readback mismatch');
+const saved=await eda.pcb_Document.save();if(saved!==true)throw Error('Footprint save failed');
+if(!same(canonical(wanted),canonical(await eda.sys_FileManager.getDocumentSource())))throw Error('Footprint source save mismatch');
+await eda.dmt_EditorControl.closeDocument(tab);
+await ready(await eda.dmt_EditorControl.openDocument(A.pcbUuid));
+const pcbAfter=await eda.sys_FileManager.getDocumentSource();
+if(!same(canonical(pcbBefore),canonical(pcbAfter)))throw Error('PCB records changed during footprint revision');
+return {ok:true,saved,setDocumentSource,pcbUnchanged:true,beforeSource:before,afterSource:wanted,pcbBeforeSource:pcbBefore,pcbAfterSource:pcbAfter};

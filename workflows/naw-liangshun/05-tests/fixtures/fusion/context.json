@@ -1,0 +1,13 @@
+{
+  "schema": "pcb-fusion-context/v1",
+  "constraints": {"pcb":{"layers":2,"signalWidthMil":8,"clearanceMil":6,"componentGapMil":12,"edgeClearanceMil":12,"viaDiameterMil":24,"viaHoleMil":12}},
+  "board": {
+    "project":{"pcbUuid":"synthetic-fusion"},"readIntegrity":{"complete":true},"copperLayers":2,
+    "outline":{"bbox":{"x0":0,"y0":0,"x1":800,"y1":600},"path":[0,0,"L",800,0,800,600,0,600,0,0]},
+    "components":[
+      {"componentId":"A","ref":"A","x":100,"y":200,"rotationDeg":0,"layerId":1,"nativeEnvelope":{"x0":88,"y0":188,"x1":112,"y1":212},"pads":[{"padNumber":"1","net":"SIGNAL","x":100,"y":200,"w":20,"h":20,"hw":10,"hh":10,"layerId":1,"nativePadShape":["RECT",20,20],"through":false}]},
+      {"componentId":"B","ref":"B","x":650,"y":200,"rotationDeg":0,"layerId":1,"nativeEnvelope":{"x0":638,"y0":188,"x1":662,"y1":212},"pads":[{"padNumber":"1","net":"SIGNAL","x":650,"y":200,"w":20,"h":20,"hw":10,"hh":10,"layerId":1,"nativePadShape":["RECT",20,20],"through":false}]},
+      {"componentId":"C","ref":"C","x":150,"y":450,"rotationDeg":0,"layerId":1,"nativeEnvelope":{"x0":138,"y0":438,"x1":162,"y1":462},"pads":[{"padNumber":"1","net":"LOCAL","x":150,"y":450,"w":20,"h":20,"hw":10,"hh":10,"layerId":1,"nativePadShape":["RECT",20,20],"through":false}]}
+    ],"lines":[],"vias":[],"pours":[],"solidFills":[]
+  }
+}
