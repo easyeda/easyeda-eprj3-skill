@@ -768,6 +768,19 @@ function buildFootprintDoc(spec) {
 }
 
 // ------------------------------------------------- device doc (2 lines)
+// Preset footprints may carry `model3D: { uuid, title, transform }` copied from
+// the official library device that uses the same footprint; the client resolves
+// the model by uuid from its installed libraries when the device doc is read.
+function model3DAttributes(entry) {
+  const m = entry && entry.model3D;
+  if (!m || !m.uuid) return null;
+  return {
+    '3D Model': m.uuid,
+    '3D Model Title': m.title || '',
+    '3D Model Transform': m.transform || ''
+  };
+}
+
 function buildDeviceDoc(spec) {
   const b = new DocBuilder();
   b.lines.push(docHeadLine('DEVICE', spec.client, spec.uuid, spec.ms));
@@ -2028,6 +2041,7 @@ module.exports = {
   buildMultiPartSymbolDoc,
   buildPowerSymbolDoc,
   buildFootprintDoc,
+  model3DAttributes,
   buildDeviceDoc,
   buildEcfgDoc,
   buildPanelDoc,

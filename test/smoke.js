@@ -306,6 +306,12 @@ function main() {
       .find((m) => m && m.body.attributes && m.body.attributes.Footprint === presetR0603.footprintUuid);
     assert(devMetaRec && devMetaRec.body.title === 'R0603' && devMetaRec.body.attributes.Designator === 'R?',
       'device doc is composed on the fly (title = footprint name, designator R?)');
+    const fp3d = presetR0603.model3D;
+    assert(devMetaRec && fp3d && fp3d.uuid
+      && devMetaRec.body.attributes['3D Model'] === fp3d.uuid
+      && devMetaRec.body.attributes['3D Model Title'] === fp3d.title
+      && devMetaRec.body.attributes['3D Model Transform'] === fp3d.transform,
+      'composed device doc carries the preset footprint 3D model binding');
     const devUuid = sch.docs.find((d) => d.docType === 'DEVICE' && d.records.includes(devMetaRec)).uuid;
     // locate the component by its DeviceName uuid (the first COMPONENT in the
     // main doc is the A4 frame)
@@ -591,6 +597,21 @@ function main() {
       assert(/lint 100\/100/.test(rBuild.stdout), 'build reports a perfect layout score', rBuild.stdout.trim());
       assert(/drc 100\/100/.test(rBuild.stdout), 'build reports a perfect DRC score', rBuild.stdout.trim());
       assert(!fs.existsSync(path.join(built, '.tmp')), 'build removes its own .tmp staging area');
+      {
+        const fp3d = JSON.parse(fs.readFileSync(path.join(E.LIBRARY_DIR, 'footprint', 'R0603.json'), 'utf8')).model3D;
+        const boundModels = (file) => mainDocs(file).docs
+          .filter((d) => d.docType === 'DEVICE')
+          .map((d) => d.records.find((r) => r.type === 'META'))
+          .map((m) => (m && m.body.attributes) || {})
+          .map((a) => a['3D Model'])
+          .filter(Boolean);
+        const schModels = boundModels(path.join(built, 'sch', 'Schematic1', 'P1.esch2'));
+        const pcbModels = boundModels(path.join(built, 'pcb', 'PCB1.epcb2'));
+        assert(fp3d && schModels.length === 2 && schModels.every((u) => u === fp3d.uuid),
+          'build.js binds the preset 3D model on schematic device docs', JSON.stringify(schModels));
+        assert(fp3d && pcbModels.length === 2 && pcbModels.every((u) => u === fp3d.uuid),
+          'build.js binds the preset 3D model on PCB device docs', JSON.stringify(pcbModels));
+      }
 
       const rErc = run([SCRIPTS + '/erc.js', '--dir', built, '--design', design, '--json']);
       let erc = null;

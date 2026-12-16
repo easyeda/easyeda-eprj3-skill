@@ -239,6 +239,10 @@ The volume is a mesh-voxel estimate (cell 0.04–0.25 mm), so it is reported as
 `~x.xxx mm³`; the pair and the failure decision are exact for the tessellated
 geometry. Coverage is limited to parts with a 3D model — unmodelled parts fail
 as `NO_3D_MODEL` rather than being skipped silently. This is what catches #30.
+Preset footprints carry the official library's 3D model binding
+(`templates/library/footprint/*.json` → `model3D`), so preset-built boards
+export models for `R0402` `R0603` `C0402` `C0603` `L0402` `L0603` `LED0603`
+`SMA`; `TP0.5` has no official model and is reported as `NO_3D_MODEL`.
 It is not a substitute for a full mechanical assembly check (cover, chassis,
 screws); it checks the PCB's own component models.
 

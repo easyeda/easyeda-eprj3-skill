@@ -64,6 +64,7 @@ function main() {
     symbolName: sym.name,
     footprintUuid: fp.footprintUuid,
     footprintName: fp.name,
+    attributes: E.model3DAttributes(fp),
     tags: [],
     source: E.makeSource(E.uuid32(), project.index.owner_uuid),
     client,

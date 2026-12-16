@@ -73,6 +73,7 @@ function main() {
       symbolName: entry.name,
       footprintUuid: fp ? fp.footprintUuid : undefined,
       footprintName: fp ? fp.name : undefined,
+      attributes: E.model3DAttributes(fp),
       tags: [],
       source: E.makeSource(E.uuid32(), project.index.owner_uuid),
       client,

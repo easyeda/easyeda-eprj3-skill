@@ -54,5 +54,10 @@
     "footprint": 5,
     "designator": 6
   },
-  "title": "LED0603"
+  "title": "LED0603",
+  "model3D": {
+    "uuid": "8d3b40c214c440ee9cb5435c7b23d347",
+    "title": "LED0603-R-RD",
+    "transform": "63.7794,31.496,0,0,0,0,0,0,0"
+  }
 }

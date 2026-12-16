@@ -51,6 +51,8 @@ footprint 预置：
 | `SMA` | 2 | U? | SMA 二极管封装（1N4007 配套） |
 | `TP0.5` | 1 | U? | 测试点 0.5mm |
 
+footprint 预置可带 `model3D: { uuid, title, transform }`：取自官方库中使用同一封装的器件，值分别是 DEVICE META 的 `3D Model` / `3D Model Title` / `3D Model Transform`。`build.js` / `add-symbol.js` / `add-footprint.js` 合成 DEVICE 文档时写入这三个属性，EasyEDA 客户端按 uuid 从本地系统库解析并导出 3D 模型。`R0402` `R0603` `C0402` `C0603` `L0402` `L0603` `LED0603` `SMA` 已绑定；`TP0.5` 官方库无对应模型，保持未绑定（`audit3d.js` 会报 `NO_3D_MODEL`）。
+
 查看与检索：`node scripts/load-library.js list`（加 `--dir` 同时列出工程临时条目）、`show --name <条目>`。
 
 验证手工搭建的工程：
