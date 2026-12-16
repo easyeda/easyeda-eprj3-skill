@@ -54,5 +54,10 @@
     "footprint": 5,
     "designator": 6
   },
-  "title": "R0402"
+  "title": "R0402",
+  "model3D": {
+    "uuid": "98c88bc2b9094f218f3a3e30a7012738",
+    "title": "R0402_L1.0-W0.5-H0.4",
+    "transform": "39.37,19.685,0,0,0,0,0,0,0"
+  }
 }

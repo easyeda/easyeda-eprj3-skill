@@ -72,5 +72,10 @@
   "attrZ": {
     "footprint": 17,
     "designator": 18
+  },
+  "model3D": {
+    "uuid": "1d20a911e9694ba6aaf6e9207164e4da",
+    "title": "SMA_L4.3-W2.6-LS5.1-RD",
+    "transform": "196.4563,102.362,0,0,0,0,0.001,-0.001,0"
   }
 }

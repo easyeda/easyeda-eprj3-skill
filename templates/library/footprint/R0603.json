@@ -69,5 +69,10 @@
   "attrZ": {
     "footprint": 15,
     "designator": 16
+  },
+  "model3D": {
+    "uuid": "fc143cca1e79419f9cd78b61e9279f08",
+    "title": "R0603",
+    "transform": "31.8897,63.7794,0,90,0,0,0,0,0"
   }
 }

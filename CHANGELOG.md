@@ -1,5 +1,9 @@
 # Changelog
 
+## [2.2.13] - 2026-12-16
+
+**预置封装绑定官方 3D 模型（issue #11）：`templates/library/footprint/*.json` 新增 `model3D`（官方库同封装器件的 `3D Model` / `3D Model Title` / `3D Model Transform`），`build.js` / `add-symbol.js` / `add-footprint.js` 合成 DEVICE 文档时写入；`R0402` `R0603` `C0402` `C0603` `L0402` `L0603` `LED0603` `SMA` 在客户端可导出 3D 实体，`TP0.5` 官方库无模型。**
+
 ## [2.2.12] - 2026-12-08
 
 **新增两个独立 sign-off gate：`padcheck.js` 用真实多边形检查同网不同器件焊盘重叠、pad-via/hole/mask/body/板边/内部挖槽；`audit3d.js` 让客户端导出器件 OBJ 网格，再在 Node 内完成实体分割、位号映射与三角面碰撞 + 体素体积估计（不引入 Python/FreeCAD，`test/audit3d.js` 覆盖相交/相切/包含/缺模型）。对应 easyeda-api-skill#29/#30。**

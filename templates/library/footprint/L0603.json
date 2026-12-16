@@ -73,5 +73,10 @@
   "attrZ": {
     "footprint": 19,
     "designator": 20
+  },
+  "model3D": {
+    "uuid": "2bc5ec593d464d6ba9807aec0b5673c2",
+    "title": "L0603_L1.6-W0.8-H0.5_BEAD",
+    "transform": "62.992,31.496,0,180,0,0,0.094,0.629,0"
   }
 }
