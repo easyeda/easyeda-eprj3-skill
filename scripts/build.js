@@ -599,7 +599,7 @@ function main() {
   const { placements, blocks, routed } = Layout.schematic(design, lib);
   const pcbLayout = doPcb ? Layout.pcb(design, lib) : null;
   const pcbMode = pcbLayout?.mode ?? null;
-  const layoutReview = doPcb && design.pcbSpec.review
+  const layoutReview = doPcb && (design.pcbSpec.review || design.expect?.pairs?.length)
     ? require('./lib/layout-review').review(design, Layout.geometry(design, lib, true)) : null;
   if (layoutReview?.errors) {
     for (const finding of layoutReview.findings.filter(f => f.level === 'error')) console.error('layout review ' + finding.code + ': ' + finding.msg);
@@ -1074,7 +1074,7 @@ function main() {
   };
   if (layoutReview) {
     report.layoutReview = layoutReview;
-    report.pcb.tools = { candidatesReviewed: true, writtenByCandidateTools: false, status: 'DECLARATIVE_RELATIONS_REVIEWED',
+    report.pcb.tools = { candidatesReviewed: false, writtenByCandidateTools: false, status: 'DECLARATIVE_RELATIONS_REVIEWED',
       limitations: ['The JS candidate API does not mutate geometry.', 'Client DRC and manufacturing checks remain separate.'] };
   }
   if (schDrcResult) {

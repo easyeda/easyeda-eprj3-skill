@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnCaptured } = require('./capture');
-const { createAuthoring } = require('../scripts/lib/authoring');
+const { createAuthoring, pcbTools } = require('../scripts/lib/authoring');
 const D = require('../scripts/lib/design');
 const DRC = require('../scripts/lib/drc');
 const { modelOf } = require('../scripts/lib/pcb-model');
@@ -36,6 +36,56 @@ const request = { net: 'SIG', from: 'A.1', to: 'B.1', layer: 1, width: 8, gridMi
 const candidate = (place, id = 'one') => ({ id, place, reason: 'Keep the synthetic service group aligned and leave signal access clear' });
 
 try {
+  check('raw and generator designs honor the same review, including rotation of a local pad', () => {
+    const { design, geometry } = fixture();
+    const first = geometry.footprints[0].pads[0];
+    Object.assign(first, { width: 60, height: 10, angle: 90 });
+    const link = { from: 'A.1', to: 'B.1', maxDistanceMil: 520 };
+    design.pcb.review = { fixed: { B: [651, 200, 0] }, services: [link], serviceLinks: [link] };
+    const a = createAuthoring().board(800, 600).pcbLayout(design.pcb);
+    const tools = a.pcbTools(geometry), result = tools.review();
+    assert.deepEqual(result, pcbTools(design, geometry).review());
+    assert.deepEqual(result.findings.map(f => f.code).sort(), ['R002', 'R003', 'R007']);
+    for (const issue of result.findings.filter(f => f.distanceMil)) assert.equal(issue.distanceMil, 539);
+    a.place('B', [651, 200, 0]).place('A', [100, 200, -90]);
+    assert.equal(tools.review().errors, 0);
+  });
+  check('envelope rows and chains align offset footprints and center their entire extent', () => {
+    const { design, geometry } = fixture();
+    geometry.footprints[2].bbox = { x1: -14, x2: 36, y1: -9, y2: 23 };
+    geometry.footprints[3].pads[0].at = [0, -26];
+    const row = { refs: ['C', 'D'], axis: 'x', direction: -1, baseline: 'max', centerOn: 'B', minGapMil: 20, toleranceMil: 0 };
+    design.pcb.review = { rows: [row] };
+    const req = { ...row, start: [0, 380], angles: { C: 0, D: 90 }, reason: 'Center both envelopes on the signal host' };
+    const tools = pcbTools(design, geometry);
+    for (const kind of ['row', 'chain']) {
+      if (kind === 'row') row.pitchMil = 85; else delete row.pitchMil;
+      const result = tools.placement({ ...req, kind, gapMil: 20, pitchMil: 85 });
+      assert(result.ok, JSON.stringify(result));
+      const plan = result.candidates[0], rects = modelOf(design, geometry, plan.place).footprints.slice(2).map(f => f.rect);
+      assert.equal(plan.serialOrder.length, 2);
+      assert.equal(rects[0].y2, 380); assert.equal(rects[1].y2, 380);
+      assert.equal((rects[0].x2 + rects[1].x1) / 2, 650);
+      if (kind === 'chain') assert.equal(rects[0].x1 - rects[1].x2, 20);
+    }
+    row.centerOn = 'board'; row.minGapMil = 200;
+    const errors = tools.review().findings.map(f => f.code);
+    assert(errors.includes('R012') && errors.includes('R013'));
+    assert.throws(() => tools.placement({ ...req, kind: 'row', pitchMil: 85, centerOn: 'C' }), /centerOn/);
+  });
+  check('side-entry connectors must face the declared edge in board coordinates', () => {
+    const { design, geometry } = fixture();
+    const edge = { ref: 'C', edge: 'top', maxInsetMil: 140, matingDirection: [1, 0], orientationEvidence: 'Local opening points along +X' };
+    design.pcb.review = { edges: [edge] };
+    const tools = pcbTools(design, geometry);
+    assert.equal(tools.review().findings[0].code, 'R014');
+    const compared = tools.compare({ candidates: [candidate({ C: [500, 450, 90] }, 'out'), candidate({ C: [500, 450, 270] }, 'in')] });
+    assert.deepEqual(compared.candidates.map(c => c.id), ['out']);
+    delete edge.orientationEvidence;
+    assert.equal(tools.review().findings[0].code, 'R005');
+    delete edge.matingDirection;
+    assert.equal(tools.review().errors, 0);
+  });
   check('row and repeated module candidates preserve input and are never applied', () => {
     const { design, geometry } = fixture(), before = JSON.stringify({ design, geometry });
     const row = placementCandidates(design, geometry, { kind: 'row', refs: ['B', 'C'], start: [350, 350], axis: 'x', direction: 1,

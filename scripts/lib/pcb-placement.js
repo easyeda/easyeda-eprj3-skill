@@ -10,13 +10,15 @@ const G = require('./geom');
 const DRC = require('./drc');
 const M = require('./pcb-model');
 const { review } = require('./layout-review');
-const { need, point, pose, pcbOf, modelOf, ruleOptions, endpoint } = M;
+const { need, point, pose, pcbOf, modelOf, ruleOptions, endpoint, envelope, center, baselineAt } = M;
 const angleEqual = (a, b) => Math.abs(((a - b) % 360 + 540) % 360 - 180) < 0.001;
 const samePose = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.001 && angleEqual(a[2], b[2]);
-const fingerprint = model => crypto.createHash('sha256').update(JSON.stringify([model.outline, model.pads, model.tracks, model.vias, model.placements])).digest('hex');
+const fingerprint = model => crypto.createHash('sha256').update(JSON.stringify([
+  model.outline, model.copperLayers, model.footprints, model.pads, model.tracks, model.vias, model.placements
+])).digest('hex');
 
-function placementChecks(design, geometry, placements) {
-  const current = modelOf(design, geometry), proposed = modelOf(design, geometry, placements);
+function placementChecks(design, geometry, current, placements, pending = []) {
+  const proposed = modelOf(design, geometry, placements);
   const changed = Object.keys(placements).filter(ref => !samePose(current.placements[ref], placements[ref]));
   for (const [ref, fixed] of Object.entries(pcbOf(design).review?.fixed || {})) {
     need(pose(fixed) && proposed.placements[ref], 'invalid fixed placement ' + ref);
@@ -27,7 +29,15 @@ function placementChecks(design, geometry, placements) {
     need(!current.tracks.some(t => nets.has(t.net)) && !current.vias.some(v => nets.has(v.net)), 'existing copper requires an explicit rework plan: ' + ref);
   }
   const checks = DRC.checkGeometry(proposed, ruleOptions(design, true));
-  const checkedDesign = { ...design, pcbSpec: { ...pcbOf(design), place: proposed.placements } };
+  const pcbSpec = { ...pcbOf(design), place: proposed.placements };
+  if (!current.tracks.length && !current.vias.length) pcbSpec.mode = 'placed-only';
+  // Only row alignment may wait for the last member. Never waive copper,
+  // clearance, fixed poses, service links or routing reservations in transit.
+  if (pending.length && pcbSpec.review?.rows) {
+    const rows = pcbSpec.review.rows.filter(row => !pending.includes(row.centerOn) && !row.refs.some(ref => pending.includes(ref)));
+    pcbSpec.review = { ...pcbSpec.review, rows };
+  }
+  const checkedDesign = { ...design, pcbSpec };
   const errors = [...checks.findings, ...review(checkedDesign, geometry).findings].filter(f => f.level === 'error');
   return { model: proposed, errors, ok: errors.length === 0, changed };
 }
@@ -69,11 +79,12 @@ function comparePlacements(design, geometry, request) {
     need(typeof candidate.reason === 'string' && candidate.reason.trim().length >= 8, 'each candidate needs an engineering reason');
     need(candidate.place && typeof candidate.place === 'object' && !Array.isArray(candidate.place) && Object.keys(candidate.place).length > 0, 'explicit candidate.place required');
     try {
-      const result = placementChecks(design, geometry, candidate.place);
+      const result = placementChecks(design, geometry, before, candidate.place);
       if (!result.ok) { rejected.push({ id: candidate.id, findings: result.errors }); continue; }
       const pending = result.changed.slice(), order = [], placed = {};
       while (pending.length) {
-        const i = pending.findIndex(ref => placementChecks(design, geometry, { ...placed, [ref]: candidate.place[ref] }).ok);
+        const i = pending.length === 1 ? 0 : pending.findIndex(ref => placementChecks(design, geometry, before,
+          { ...placed, [ref]: candidate.place[ref] }, pending.filter(other => other !== ref)).ok);
         if (i < 0) break;
         const ref = pending.splice(i, 1)[0]; placed[ref] = candidate.place[ref]; order.push(ref);
       }
@@ -85,12 +96,13 @@ function comparePlacements(design, geometry, request) {
   accepted.sort((a, b) => a.metrics.crossings - b.metrics.crossings || a.metrics.serviceDistanceMil - b.metrics.serviceDistanceMil
     || a.metrics.hpwlMil - b.metrics.hpwlMil || a.id.localeCompare(b.id));
   return { ok: accepted.length > 0, geometryHash: fingerprint(before), candidates: accepted, rejected,
-    scope: 'Bounded, checked placement alternatives; no position is applied and no board is written.' };
+    scope: 'Row alignment is final-group only. Serial moves retain clearance, service and copper checks. No board is written.' };
 }
 
 function placementCandidates(design, geometry, request) {
   need(request && typeof request.reason === 'string' && request.reason.trim().length >= 8, 'engineering reason required');
   const current = modelOf(design, geometry), candidates = [];
+  let links = request.links;
   const add = place => { need(candidates.length < 128, 'placement candidate budget exceeded'); candidates.push({ id: 'pose-' + (candidates.length + 1), reason: request.reason, place }); };
   if (request.kind === 'near') {
     const fp = geometry.footprints.find(f => f.ref === request.ref), anchor = endpoint(current, request.anchor);
@@ -98,6 +110,7 @@ function placementCandidates(design, geometry, request) {
     need(Number.isFinite(request.gridMil) && request.gridMil > 0 && Number.isFinite(request.radiusMil) && request.radiusMil > 0 && request.radiusMil <= 500, 'bounded positive radiusMil/gridMil required');
     const target = endpoint(current, request.ref + '.' + request.pad);
     need(target.net && target.net === anchor.net && target.ref !== anchor.ref, 'near requires a same-net pad on another component');
+    links ??= [{ from: request.ref + '.' + request.pad, to: request.anchor }];
     const pad = fp.pads.find(p => String(p.num) === String(request.pad)), n = Math.floor(request.radiusMil / request.gridMil);
     need((2 * n + 1) ** 2 * request.angles.length <= 128, 'near search exceeds 128 candidates; enlarge gridMil');
     for (let x = -n; x <= n; x++) for (let y = -n; y <= n; y++) for (const angle of request.angles) {
@@ -108,20 +121,33 @@ function placementCandidates(design, geometry, request) {
   } else if (request.kind === 'row' || request.kind === 'chain') {
     need(Array.isArray(request.refs) && request.refs.length >= 1 && request.refs.length <= 64 && new Set(request.refs).size === request.refs.length, 'explicit unique row/chain refs required');
     need(point(request.start) && ['x', 'y'].includes(request.axis) && [1, -1].includes(request.direction), 'explicit start, axis and direction required');
-    const map = {}, axis = request.axis === 'x' ? 0 : 1, along = axis ? 'y' : 'x'; let cursor = request.start[axis];
+    const map = {}, axis = request.axis === 'x' ? 0 : 1, along = request.axis, cross = axis ? 'x' : 'y';
+    const useBounds = request.baseline !== undefined || request.centerOn !== undefined;
+    need(request.baseline === undefined || ['min', 'center', 'max'].includes(request.baseline), 'invalid row baseline');
+    let cursor = request.start[axis], min = Infinity, max = -Infinity;
     for (const [i, ref] of request.refs.entries()) {
-      need(current.placements[ref] && Number.isFinite(request.angles?.[ref]), 'explicit component angle required: ' + ref);
+      const fp = geometry.footprints.find(f => f.ref === ref);
+      need(fp && Number.isFinite(request.angles?.[ref]), 'explicit component angle required: ' + ref);
+      const local = envelope(fp, [0, 0, request.angles[ref]]);
       const p = request.start.slice();
+      if (useBounds) p[1 - axis] -= baselineAt(local, cross, request.baseline);
       if (request.kind === 'row') {
         need(Number.isFinite(request.pitchMil) && request.pitchMil > 0, 'positive row pitchMil required');
         p[axis] += i * request.pitchMil * request.direction;
+        if (useBounds) p[axis] -= center(local, along);
       } else {
         need(Number.isFinite(request.gapMil) && request.gapMil >= 0, 'explicit chain gapMil required');
-        const local = modelOf(design, geometry, { [ref]: [0, 0, request.angles[ref]] }).footprints.find(f => f.ref === ref).rect;
         p[axis] = cursor - local[along + (request.direction === 1 ? '1' : '2')];
         cursor += ((local[along + '2'] - local[along + '1']) + request.gapMil) * request.direction;
       }
+      min = Math.min(min, p[axis] + local[along + '1']); max = Math.max(max, p[axis] + local[along + '2']);
       map[ref] = [...p, request.angles[ref]];
+    }
+    if (request.centerOn !== undefined) {
+      const anchor = request.centerOn === 'board' ? current.outline : current.footprints.find(f => f.ref === request.centerOn)?.rect;
+      need(anchor && !request.refs.includes(request.centerOn), 'centerOn must be board or a resolved reference outside the row');
+      const shift = center(anchor, along) - (min + max) / 2;
+      for (const p of Object.values(map)) p[axis] += shift;
     }
     add(map);
   } else if (request.kind === 'module') {
@@ -139,7 +165,7 @@ function placementCandidates(design, geometry, request) {
     }
     add(map);
   } else need(false, 'supported placement kind: near, row, chain or module');
-  return comparePlacements(design, geometry, { candidates, links: request.links });
+  return comparePlacements(design, geometry, { candidates, links });
 }
 
 module.exports = { placementCandidates, comparePlacements, metrics, fingerprint };

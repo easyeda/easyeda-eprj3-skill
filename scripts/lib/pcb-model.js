@@ -11,6 +11,16 @@ const finiteBox = b => b && ['x1', 'y1', 'x2', 'y2'].every(k => Number.isFinite(
 const corners = b => [[b.x1, b.y1], [b.x2, b.y1], [b.x2, b.y2], [b.x1, b.y2]];
 const world = (p, placement) => { const r = G.rotate(p[0], p[1], placement[2]); return { x: r.x + placement[0], y: r.y + placement[1] }; };
 const boxAt = (b, placement) => G.bboxOfPoints(corners(b).map(p => world(p, placement)));
+function padPolygon(pad, placement) {
+  const c = world(pad.at, placement), w = pad.width / 2, h = pad.height / 2;
+  return [[-w, -h], [w, -h], [w, h], [-w, h]].map(q => world(q, [c.x, c.y, placement[2] + (pad.angle ?? 0)]));
+}
+function envelope(fp, placement, polygons = fp.pads.map(p => padPolygon(p, placement))) {
+  return G.bboxOfPoints([...corners(fp.bbox).map(p => world(p, placement)), ...polygons.flat()]);
+}
+const center = (box, axis) => (box[axis + '1'] + box[axis + '2']) / 2;
+const baselineAt = (box, axis, baseline) => baseline === 'min' ? box[axis + '1']
+  : baseline === 'max' ? box[axis + '2'] : center(box, axis);
 const segment = (a, b) => ({ x1: a.x, y1: a.y, x2: b.x, y2: b.y });
 const segmentGap = (a, b) => G.segsIntersect(a, b, true) ? 0 : Math.min(
   G.pointSegDist({ x: a.x1, y: a.y1 }, b), G.pointSegDist({ x: a.x2, y: a.y2 }, b),
@@ -74,17 +84,14 @@ function modelOf(design, geometry, overrides = {}) {
       need(!pad.hole || layer === 12, 'drilled pad must use the upstream through-hole layer');
       need(layer === 12 || copperLayers.includes(layer), 'unknown pad layer: ' + fp.ref + '.' + pad.num);
       need(pad.angle === undefined || Number.isFinite(pad.angle), 'invalid local pad angle');
-      const c = world(pad.at, p), angle = p[2] + (pad.angle || 0);
-      const polygon = [[-pad.width / 2, -pad.height / 2], [pad.width / 2, -pad.height / 2], [pad.width / 2, pad.height / 2], [-pad.width / 2, pad.height / 2]]
-        .map(q => world(q, [c.x, c.y, angle]));
+      const c = world(pad.at, p), polygon = padPolygon(pad, p);
       const rect = G.bboxOfPoints(polygon);
       const item = { ref: fp.ref, num: String(pad.num), net: pad.net || '', x: c.x, y: c.y,
         w: rect.x2 - rect.x1, h: rect.y2 - rect.y1, layer, polygon, rect,
         hole: roundHole };
       mine.push(item); pads.push(item);
     }
-    const body = boxAt(fp.bbox, p);
-    const rect = G.bboxOfPoints([...corners(body).map(([x, y]) => ({ x, y })), ...mine.flatMap(x => corners(x.rect).map(([x, y]) => ({ x, y })))]);
+    const rect = envelope(fp, p, mine.map(pad => pad.polygon));
     footprints.push({ ref: fp.ref, layer: 1, rect, place: p.slice() });
   }
   const tracks = (pcb.tracks || []).flatMap(t => {
@@ -108,4 +115,5 @@ function endpoint(model, token) {
   return hits[0];
 }
 const sameLayer = (a, b) => a === b || a === 12 || b === 12;
-module.exports = { need, point, pose, pcbOf, modelOf, ruleOptions, endpoint, world, boxAt, polygonGap, segmentGap, sameLayer };
+module.exports = { need, point, pose, pcbOf, modelOf, ruleOptions, endpoint, world, boxAt, padPolygon, envelope,
+  center, baselineAt, polygonGap, segmentGap, sameLayer };

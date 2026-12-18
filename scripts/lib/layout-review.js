@@ -23,6 +23,7 @@
  */
 
 const G = require('./geom');
+const { pcbOf, boxAt, padPolygon, polygonGap, envelope, center, baselineAt, point } = require('./pcb-model');
 const { reviewRelations } = require('./pcb-relations');
 
 const RULES = {
@@ -40,7 +41,10 @@ const RULES = {
   R008: { level: 'error', text: 'declared series terminals face away from source or target' },
   R009: { level: 'error', text: 'declared bus pad order reverses or collapses' },
   R010: { level: 'error', text: 'declared routing corridor lacks cross-section capacity' },
-  R011: { level: 'error', text: 'component envelopes block a declared routing corridor' }
+  R011: { level: 'error', text: 'component envelopes or foreign copper block a declared routing corridor' },
+  R012: { level: 'error', text: 'row envelope gap is below the declared minimum' },
+  R013: { level: 'error', text: 'row envelope is not centered on its declared anchor' },
+  R014: { level: 'error', text: 'declared mating direction does not face the board edge' }
 };
 
 const PLACEMENT_SCOPE = 'Reviews declared placement intents against resolved geometry; it is not a placement engine and does not prove routability.';
@@ -48,41 +52,6 @@ const ROUTING_SCOPE = 'Reviews declared pair/length intents against authored cop
 
 function finding(code, msg, fix, extra) {
   return Object.assign({ code, level: RULES[code].level, msg, fix }, extra || {});
-}
-
-function rotatedBox(rect, place) {
-  const [x, y, angle] = place;
-  const pts = [[rect.x1, rect.y1], [rect.x2, rect.y1], [rect.x2, rect.y2], [rect.x1, rect.y2]]
-    .map(([px, py]) => {
-      const r = G.rotate(px, py, angle || 0);
-      return { x: x + r.x, y: y + r.y };
-    });
-  return G.bboxOfPoints(pts);
-}
-
-function padRect(pad, place) {
-  const hw = pad.width / 2;
-  const hh = pad.height / 2;
-  return rotatedBox({ x1: pad.at[0] - hw, x2: pad.at[0] + hw, y1: pad.at[1] - hh, y2: pad.at[1] + hh }, place);
-}
-
-function padPolygon(pad, place) {
-  const hw = pad.width / 2, hh = pad.height / 2;
-  return [[-hw,-hh],[hw,-hh],[hw,hh],[-hw,hh]].map(([u,v]) => {
-    const p = G.rotate(pad.at[0]+u,pad.at[1]+v,place[2] || 0);
-    return {x:place[0]+p.x,y:place[1]+p.y};
-  });
-}
-function polygonDistance(a,b) {
-  const edges = ps => ps.map((p,i) => ({x1:p.x,y1:p.y,x2:ps[(i+1)%ps.length].x,y2:ps[(i+1)%ps.length].y}));
-  const ea=edges(a),eb=edges(b);
-  const inside=(p,ps)=>{let hit=false;for(let i=0,j=ps.length-1;i<ps.length;j=i++){const u=ps[i],v=ps[j];if((u.y>p.y)!==(v.y>p.y)&&p.x<(v.x-u.x)*(p.y-u.y)/(v.y-u.y)+u.x)hit=!hit;}return hit;};
-  if(inside(a[0],b)||inside(b[0],a)||ea.some(e=>eb.some(f=>G.segsIntersect(e,f,true))))return 0;
-  return Math.min(...a.flatMap(p=>eb.map(e=>G.pointSegDist(p,e))),...b.flatMap(p=>ea.map(e=>G.pointSegDist(p,e))));
-}
-
-function rectDistance(a, b) {
-  return Math.hypot(Math.max(0, a.x1 - b.x2, b.x1 - a.x2), Math.max(0, a.y1 - b.y2, b.y1 - a.y2));
 }
 
 function trackLength(track) {
@@ -96,12 +65,12 @@ function trackLength(track) {
 function review(design, geometry) {
   const findings = [];
   const skipped = [];
-  if (design.skipPcb) {
+  if (design.skipPcb || design.pcb === false) {
     skipped.push({ rule: 'SKIP', reason: 'design sets "pcb": false — nothing to review' });
     return { findings, skipped, errors: 0, warnings: 0, scope: { placement: PLACEMENT_SCOPE, routing: ROUTING_SCOPE } };
   }
 
-  const pcb = design.pcbSpec || {};
+  const pcb = pcbOf(design);
   const decl = pcb.review || null;
   const place = pcb.place || {};
   const mode = pcb.mode || 'routed';
@@ -111,15 +80,15 @@ function review(design, geometry) {
   for (const f of footprints.values()) for (const p of f.pads || []) if (p.net) netNames.add(p.net);
   const lengthOf = (net) => tracks.filter((t) => t.net === net).reduce((sum, t) => sum + trackLength(t), 0);
 
-  const bodyOf = (ref) => {
+  const bodyOf = (ref, full = false) => {
     const f = footprints.get(ref);
     if (!f || !f.bbox || !place[ref]) return null;
-    return rotatedBox(f.bbox, place[ref]);
+    return full ? envelope(f, place[ref]) : boxAt(f.bbox, place[ref]);
   };
   const padsOf = (ref) => {
     const f = footprints.get(ref);
     if (!f || !place[ref]) return null;
-    return (f.pads || []).map((p) => ({ num: String(p.num), net: p.net || null, rect: padRect(p, place[ref]),polygon:padPolygon(p,place[ref]) }));
+    return (f.pads || []).map((p) => ({ num: String(p.num), polygon: padPolygon(p, place[ref]) }));
   };
   const resolvePads = (token) => {
     if (typeof token !== 'string' || !token) return null;
@@ -127,23 +96,24 @@ function review(design, geometry) {
     const pads = padsOf(ref);
     if (!pads) return null;
     if (padNum === undefined) return pads;
-    const pad = pads.find((p) => p.num === String(padNum));
-    return pad ? [pad] : null;
+    const matches = pads.filter((p) => p.num === padNum);
+    return matches.length === 1 ? matches : null;
   };
 
   if (!decl) {
     skipped.push({ rule: 'SKIP', reason: 'no pcb.review declaration — nothing to review (default behaviour unchanged)' });
   } else {
     for (const row of decl.rows || []) {
-      if (!row || !Array.isArray(row.refs) || row.refs.length < 2 || !['x', 'y'].includes(row.axis)) {
-        findings.push(finding('R005', `rows[] needs at least two refs and axis "x" or "y"`, 'fix the row declaration under pcb.review.rows'));
+      if (!row || !Array.isArray(row.refs) || row.refs.length < 2 || new Set(row.refs).size !== row.refs.length || !['x', 'y'].includes(row.axis)
+        || (row.baseline !== undefined && !['min', 'center', 'max'].includes(row.baseline))
+        || (row.direction !== undefined && ![1, -1].includes(row.direction))
+        || (row.minGapMil !== undefined && !(Number.isFinite(row.minGapMil) && row.minGapMil >= 0))
+        || (row.pitchMil !== undefined && !Number.isFinite(row.pitchMil))) {
+        findings.push(finding('R005', 'invalid row refs, axis, baseline, direction or spacing', 'fix the row declaration under pcb.review.rows'));
         continue;
       }
-      if (!Number.isFinite(row.toleranceMil) || row.toleranceMil < 0) {
-        skipped.push({ rule: 'R001', reason: `row "${row.name || row.refs.join(',')}": no explicit toleranceMil — baseline not judged` });
-        continue;
-      }
-      const boxes = row.refs.map(bodyOf);
+      const full = row.baseline !== undefined || row.centerOn !== undefined || row.minGapMil !== undefined;
+      const boxes = row.refs.map(ref => bodyOf(ref, full));
       const blind = row.refs.filter((ref, i) => !boxes[i]);
       if (blind.length) {
         findings.push(finding('R005', `row "${row.name || ''}": no resolved body for ${blind.join(', ')}`,
@@ -151,22 +121,47 @@ function review(design, geometry) {
         continue;
       }
       const cross = row.axis === 'x' ? 'y' : 'x';
-      const centers = boxes.map((b) => (b[`${cross}1`] + b[`${cross}2`]) / 2);
+      const along = row.axis, direction = row.direction ?? 1;
+      if (row.minGapMil !== undefined) {
+        for (let i = 1; i < boxes.length; i++) {
+          const gapMil = direction === 1 ? boxes[i][along + '1'] - boxes[i - 1][along + '2']
+            : boxes[i - 1][along + '1'] - boxes[i][along + '2'];
+          if (gapMil < row.minGapMil - G.EPS) findings.push(finding('R012',
+            `${row.refs[i - 1]} to ${row.refs[i]}: envelope gap ${gapMil.toFixed(2)} mil is below ${row.minGapMil}`,
+            'check row order and increase spacing', { refs: row.refs.slice(i - 1, i + 1), gapMil }));
+        }
+      }
+      if (!Number.isFinite(row.toleranceMil) || row.toleranceMil < 0) {
+        skipped.push({ rule: 'R001', reason: `row "${row.name || row.refs.join(',')}": no explicit toleranceMil; baseline, center and pitch not judged` });
+        continue;
+      }
+      if (row.centerOn !== undefined) {
+        const anchor = bodyOf(row.centerOn, true);
+        const expectedMil = row.centerOn === 'board' ? design.board?.[along === 'x' ? 'width' : 'height'] / 2 : anchor && center(anchor, along);
+        if (!Number.isFinite(expectedMil) || row.refs.includes(row.centerOn)) {
+          findings.push(finding('R005', 'invalid row centerOn', 'use "board" or a resolved reference outside the row'));
+        } else {
+          const actualMil = (Math.min(...boxes.map(b => b[along + '1'])) + Math.max(...boxes.map(b => b[along + '2']))) / 2;
+          if (Math.abs(actualMil - expectedMil) > row.toleranceMil + G.EPS) findings.push(finding('R013',
+            `row center ${actualMil.toFixed(2)} mil differs from ${row.centerOn} at ${expectedMil.toFixed(2)} mil`,
+            `shift the row along ${along} by ${(expectedMil - actualMil).toFixed(2)} mil`, { refs: row.refs, actualMil, expectedMil }));
+        }
+      }
+      const centers = boxes.map(b => baselineAt(b, cross, row.baseline));
       const sorted = centers.slice().sort((a, b) => a - b);
       const baselineErrorMil = sorted[sorted.length - 1] - sorted[0];
-      if (baselineErrorMil > row.toleranceMil) {
+      if (baselineErrorMil > row.toleranceMil + G.EPS) {
         const detail = row.refs.map((ref, i) => `${ref}=${centers[i].toFixed(2)}`).join(', ');
         findings.push(finding('R001',
-          `row "${row.name || ''}": members span ${baselineErrorMil.toFixed(2)} mil on the ${cross} axis (tolerance ${row.toleranceMil}); ${cross} centres: ${detail}`,
+          `row "${row.name || ''}": members span ${baselineErrorMil.toFixed(2)} mil on the ${cross} axis (tolerance ${row.toleranceMil}); ${cross} ${row.baseline || 'center'}: ${detail}`,
           `align the row in pcb.place so the members span at most ${row.toleranceMil} mil on the ${cross} axis`,
           { refs: row.refs, centersMil: centers, baselineErrorMil }));
       }
       if (Number.isFinite(row.pitchMil)) {
-        const along = row.axis;
-        const positions = boxes.map((b) => (b[`${along}1`] + b[`${along}2`]) / 2);
+        const positions = boxes.map(b => center(b, along));
         for (let i = 1; i < positions.length; i += 1) {
-          const gap = positions[i] - positions[i - 1];
-          if (Math.abs(gap - row.pitchMil) > row.toleranceMil) {
+          const gap = (positions[i] - positions[i - 1]) * direction;
+          if (Math.abs(gap - row.pitchMil) > row.toleranceMil + G.EPS) {
             findings.push(finding('R006',
               `row "${row.name || ''}": ${row.refs[i - 1]}→${row.refs[i]} pitch is ${gap.toFixed(2)} mil, declared ${row.pitchMil}`,
               `set the ${along} spacing between ${row.refs[i - 1]} and ${row.refs[i]} to ${row.pitchMil} mil (±${row.toleranceMil})`,
@@ -206,7 +201,7 @@ function review(design, geometry) {
         continue;
       }
       let distanceMil = Infinity;
-      for (const a of from) for (const b of to) distanceMil = Math.min(distanceMil, polygonDistance(a.polygon,b.polygon));
+      for (const a of from) for (const b of to) distanceMil = Math.min(distanceMil, polygonGap(a.polygon, b.polygon));
       if (distanceMil > service.maxDistanceMil) {
         findings.push(finding('R003',
           `service ${service.from}→${service.to}: pad-to-pad distance ${distanceMil.toFixed(2)} mil exceeds ${service.maxDistanceMil}`,
@@ -221,6 +216,20 @@ function review(design, geometry) {
         findings.push(finding('R005', `edges: cannot resolve ${item && item.ref}`, 'use a ref that exists in pcb.place', { item }));
         continue;
       }
+      if (item.matingDirection !== undefined) {
+        const v = item.matingDirection;
+        const normal = { left: [-1, 0], right: [1, 0], bottom: [0, -1], top: [0, 1] }[item.edge];
+        if (!Array.isArray(normal) || !point(v) || !v.every(Number.isInteger) || Math.hypot(...v) !== 1
+          || typeof item.orientationEvidence !== 'string' || !item.orientationEvidence.trim() || footprints.get(item.ref).layer === 2) {
+          findings.push(finding('R005', `invalid mating direction for ${item.ref}`,
+            'declare a top-side cardinal unit vector, edge and orientationEvidence from the mechanical drawing'));
+        } else {
+          const actual = G.rotate(...v, place[item.ref][2]);
+          if (actual.x * normal[0] + actual.y * normal[1] < 1 - G.EPS) findings.push(finding('R014',
+            `${item.ref} does not face the ${item.edge} edge`, 'check the local mating direction and pcb.place angle',
+            { ref: item.ref, actual, normal }));
+        }
+      }
       if (!Number.isFinite(item.maxInsetMil) || item.maxInsetMil < 0) {
         skipped.push({ rule: 'R004', reason: `edge ${item.ref}: no explicit maxInsetMil — not judged` });
         continue;
@@ -232,7 +241,7 @@ function review(design, geometry) {
         findings.push(finding('R005', `edges: ${item.ref} has an unknown edge "${item.edge}"`, 'use left, right, top or bottom', { item }));
         continue;
       }
-      if (inset > item.maxInsetMil) {
+      if (inset < -G.EPS || inset > item.maxInsetMil + G.EPS) {
         findings.push(finding('R004',
           `edge ${item.ref}: body is ${inset.toFixed(2)} mil from the ${item.edge} board edge, allowed ${item.maxInsetMil}`,
           `move ${item.ref} toward the ${item.edge} edge in pcb.place or update the declared inset`,

@@ -25,6 +25,23 @@
  * every unmapped inline/IC pin to "NC".
  */
 
+// Both authored JSON and a live generator use the same declarations and gates.
+function toolsFor(input, geometry) {
+  return {
+    review: () => require('./layout-review').review(input(), geometry),
+    placement: request => require('./pcb-placement').placementCandidates(input(), geometry, request),
+    compare: request => require('./pcb-placement').comparePlacements(input(), geometry, request),
+    route: request => require('./pcb-routing').routeCandidates(input(), geometry, request),
+    meander: request => require('./pcb-routing').meanderCandidate(input(), geometry, request),
+    routingOrder: declarations => require('./pcb-relations').routingOrder(input(), geometry, declarations),
+    capacity: request => require('./pcb-relations').corridorCapacity(request)
+  };
+}
+
+function pcbTools(design, geometry) {
+  return toolsFor(() => design, geometry);
+}
+
 function createAuthoring() {
   const design = {
     powers: {},
@@ -75,17 +92,7 @@ function createAuthoring() {
     net(net, opts) { design.nets[net] = opts || {}; return A; },
     frame(opts) { design.frame = opts || {}; return A; },
     pcbRules(rules) { design.pcb = Object.assign({}, design.pcb, { rules }); return A; },
-    pcbTools(geometry) {
-      const input = () => A.design();
-      return {
-        placement: request => require('./pcb-placement').placementCandidates(input(), geometry, request),
-        compare: request => require('./pcb-placement').comparePlacements(input(), geometry, request),
-        route: request => require('./pcb-routing').routeCandidates(input(), geometry, request),
-        meander: request => require('./pcb-routing').meanderCandidate(input(), geometry, request),
-        routingOrder: declarations => require('./pcb-relations').routingOrder(input(), geometry, declarations),
-        capacity: request => require('./pcb-relations').corridorCapacity(request)
-      };
-    },
+    pcbTools(geometry) { return toolsFor(() => A.design(), geometry); },
     place(id, pos) { design.pcb.place = design.pcb.place || {}; design.pcb.place[id] = pos; return A; },
     pair(a, b) { expect_ = expect_ || {}; expect_.pairs = expect_.pairs || []; expect_.pairs.push([a, b]); return A; },
     expect(obj) { expect_ = Object.assign(expect_ || {}, obj); return A; },
@@ -267,4 +274,4 @@ function createAuthoring() {
   return A;
 }
 
-module.exports = { createAuthoring };
+module.exports = { createAuthoring, pcbTools };
