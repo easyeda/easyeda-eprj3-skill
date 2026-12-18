@@ -1,19 +1,68 @@
 'use strict';
 
-// Bounded 45-degree search reimplemented in JS from an authorized grid-routing
-// method. Full-candidate rechecks and bend costs use the shared DRC rules.
-// One new two-terminal signal at a time; no implicit neck-down, rip-up or vias.
+// Bounded single-layer candidates. No implicit neck-down, rip-up or vias.
 const G = require('./geom');
 const DRC = require('./drc');
-const M = require('./pcb-model');
-const { need, modelOf, ruleOptions, endpoint, sameLayer, segmentGap, point } = M;
-const { fingerprint } = require('./pcb-placement');
+const { need, modelOf, pcbOf, ruleOptions, endpoint, sameLayer, segmentGap, segmentRectGap, trackSegments,
+  pathIssue, point, fingerprint } = require('./pcb-model');
+const { review } = require('./layout-review');
+const { blocksCorridor, resolveBundle } = require('./pcb-relations');
 const seg = (a, b, net, layer, width) => ({ net, layer, width, x1: a[0], y1: a[1], x2: b[0], y2: b[1] });
-function segmentRectGap(s, r) {
-  if (G.segIntersectsRect(s, r)) return 0;
-  const edges = [seg([r.x1, r.y1], [r.x2, r.y1]), seg([r.x2, r.y1], [r.x2, r.y2]),
-    seg([r.x2, r.y2], [r.x1, r.y2]), seg([r.x1, r.y2], [r.x1, r.y1])];
-  return Math.min(...edges.map(e => segmentGap(s, e)));
+
+function planner(design, geometry, request) {
+  need(typeof request?.reason === 'string' && request.reason.trim().length >= 8, 'engineering reason required');
+  const model = modelOf(design, geometry), pcb = pcbOf(design), options = ruleOptions(design, false);
+  const rules = { ...DRC.DEFAULTS, ...options.rules };
+  need(rules.clearance > 0, 'positive copper clearance required for routing');
+  const baseline = [...DRC.checkGeometry(model, options).findings, ...review(design, geometry).findings];
+  const malformed = baseline.find(f => f.code === 'R005');
+  need(!malformed, malformed?.msg);
+  const errors = baseline.filter(f => f.level === 'error');
+  const counts = new Map();
+  for (const f of baseline) {
+    const key = JSON.stringify(f);
+    counts.set(key, (counts.get(key) || 0) + 1);
+  }
+  function check(tracks) {
+    const updated = { ...model, tracks: [...model.tracks, ...tracks.flatMap(trackSegments)] };
+    const pcbSpec = { ...pcb, mode: 'routed', tracks: [...(pcb.tracks || []), ...tracks] };
+    const checked = [...DRC.checkGeometry(updated, options).findings, ...review({ ...design, pcbSpec }, geometry).findings];
+    const remaining = new Map(counts), selected = new Set(tracks.map(t => t.net));
+    const changes = checked.filter(f => {
+      // Missing unrelated copper is normal during incremental authoring, even
+      // when the previous design was a placement-only draft.
+      if ((f.code === 'R101' || (f.code === 'R105' && f.missing)) && !(f.pair || [f.net]).some(n => selected.has(n))) return false;
+      if (f.code.startsWith('R') || [f.net, f.a, f.b].some(n => selected.has(n))) return true;
+      const key = JSON.stringify(f), n = remaining.get(key) || 0;
+      if (n) remaining.set(key, n - 1);
+      return !n;
+    });
+    const findings = changes.filter(f => f.level === 'error');
+    if (tracks.length === 1) {
+      const issue = pathIssue(tracks[0], rules.clearance);
+      if (issue) findings.push({ code: 'PATH_GEOMETRY', net: tracks[0].net, msg: issue });
+    }
+    return { findings, warnings: changes.filter(f => f.level === 'warn'),
+      remainingErrors: checked.filter(f => f.level === 'error' && !findings.includes(f)) };
+  }
+  function report(ok) {
+    return { ok, geometryHash: fingerprint(model), baselineFindings: errors, baselineClean: !errors.length,
+      incrementalOnly: errors.length > 0, executionStatus: 'NOT_EXECUTED',
+      acceptance: !ok ? 'REJECTED' : errors.length ? 'NO_NEW_ERRORS_ON_LISTED_BASELINE' : 'BASELINE_AND_CANDIDATE_CLEAN' };
+  }
+  function signal({ net, from, to, layer, width }) {
+    const source = endpoint(model, from), target = endpoint(model, to);
+    need(typeof net === 'string' && net && source !== target && source.net === net && target.net === net
+      && model.pads.filter(p => p.net === net).length === 2, 'route needs exactly two distinct same-net pad endpoints');
+    need(!/^(NC|DNC\d*|N\/C)$/i.test(net) && !design.powers?.[net] && !design.nets?.[net]?.power, 'power/ground/NC routing is not handled by this signal planner');
+    need(!(design.expect?.pairs || []).some(p => p.includes(net)), 'use a linked differential-pair corridor to route a differential pair');
+    need(!pcb.review?.corridors?.some(c => c.links && c.demand.some(d => d.net === net)), 'use bundle() for linked corridor members');
+    need(model.copperLayers.includes(layer) && sameLayer(source.layer, layer) && sameLayer(target.layer, layer), 'explicit layer must reach both endpoint pads without a via');
+    need(Number.isFinite(width) && width > 0 && width >= Math.max(rules.minTrack, options.netWidths[net] || 0), 'route width is below an existing rule or net floor');
+    need(!model.tracks.some(t => t.net === net) && !model.vias.some(v => v.net === net), 'selected net already has copper; do not implicitly rework it');
+    return [source, target];
+  }
+  return { model, pcb, rules, check, report, signal };
 }
 function compact(points) {
   const out = [];
@@ -67,28 +116,20 @@ class Queue {
 }
 
 function routeCandidates(design, geometry, request) {
-  need(request && typeof request.net === 'string' && typeof request.reason === 'string' && request.reason.trim().length >= 8, 'explicit net and engineering reason required');
-  const model = modelOf(design, geometry), options = ruleOptions(design, false), rules = { ...DRC.DEFAULTS, ...options.rules };
+  const { model, pcb, rules, check, report, signal } = planner(design, geometry, request);
   const net = request.net, layer = request.layer, width = request.width;
-  const source = endpoint(model, request.from), target = endpoint(model, request.to);
-  need(request.from !== request.to && source.net === net && target.net === net
-    && model.pads.filter(p => p.net === net).length === 2, 'route needs exactly two distinct same-net pad endpoints');
-  need(!/^(NC|DNC\d*|N\/C)$/i.test(net) && design.powers?.[net] !== 'down', 'ground/NC routing is not handled by this signal planner');
-  need(!(design.expect?.pairs || []).some(p => p.includes(net)), 'single-net search cannot route an explicitly declared differential pair');
-  need(model.copperLayers.includes(layer) && sameLayer(source.layer, layer) && sameLayer(target.layer, layer), 'explicit layer must reach both endpoint pads without a via');
-  need(Number.isFinite(width) && width >= Math.max(rules.minTrack, options.netWidths[net] || 0), 'route width is below an existing rule or net floor');
-  need(!model.tracks.some(t => t.net === net) && !model.vias.some(v => v.net === net), 'selected net already has copper; do not implicitly rework it');
+  const [source, target] = signal(request);
   const grid = request.gridMil, maxNodes = request.maxNodes, bendCost = request.bendPenaltyMil;
   need(Number.isFinite(grid) && grid >= 1 && grid <= 100 && Number.isInteger(maxNodes) && maxNodes >= 1 && maxNodes <= 50000, 'explicit bounded gridMil/maxNodes required');
   need(Number.isFinite(bendCost) && bendCost >= 0 && bendCost <= 1000, 'explicit bounded bendPenaltyMil required');
-  const baseline = DRC.checkGeometry(model, options);
-  const baselineErrors = baseline.findings.filter(f => f.level === 'error');
+  const corridors = pcb.review?.corridors || [];
   const nx = Math.ceil(model.outline.x2 / grid), ny = Math.ceil(model.outline.y2 / grid);
   need(nx * ny <= 250000, 'grid cell budget exceeded');
   const start = [source.x, source.y], goal = [target.x, target.y], margin = rules.edge + width / 2;
   const clear = s => {
     if ([s.x1, s.x2].some(x => x < margin || x > model.outline.x2 - margin)
       || [s.y1, s.y2].some(y => y < margin || y > model.outline.y2 - margin)) return false;
+    if (corridors.some(c => blocksCorridor(s, c, rules.clearance))) return false;
     if (model.pads.some(p => p.net !== net && sameLayer(p.layer, layer) && segmentRectGap(s, p.rect) < width / 2 + rules.clearance - 1e-6)) return false;
     if (model.tracks.some(t => t.layer === layer && segmentGap(s, t) < (width + t.width) / 2 + rules.clearance - 1e-6)) return false;
     return !model.vias.some(v => G.pointSegDist(v, s) < (width + v.width) / 2 + rules.clearance - 1e-6);
@@ -112,12 +153,15 @@ function routeCandidates(design, geometry, request) {
       if (node.g !== best.get(k)) continue;
       expanded++;
       const at = [start[0] + node.x * grid, start[1] + node.y * grid];
-      const finish = tails(at, goal).find(ps => legal(ps));
+      const heading = dirs[node.d];
+      const forward = (dx, dy) => !heading || heading[0] * dx + heading[1] * dy > 0;
+      const finish = tails(at, goal).find(ps => (ps.length === 1 || forward(ps[1][0] - at[0], ps[1][1] - at[1])) && legal(ps));
       if (finish) {
         const before = []; for (let p = node; p; p = p.parent) before.push([start[0] + p.x * grid, start[1] + p.y * grid]);
         paths.push(compact([...before.reverse(), ...finish.slice(1)])); break;
       }
       for (let d = 0; d < dirs.length; d++) {
+        if (!forward(...dirs[d])) continue;
         const x = node.x + dirs[d][0], y = node.y + dirs[d][1], next = [start[0] + x * grid, start[1] + y * grid];
         if (!clear(seg(at, next, net, layer, width))) continue;
         const cost = node.g + grid * Math.hypot(...dirs[d]) + (node.d < 0 || node.d === d ? 0 : bendCost), nk = key(x, y, d);
@@ -126,81 +170,126 @@ function routeCandidates(design, geometry, request) {
       }
     }
   }
-  const signature = f => JSON.stringify(f);
-  const old = new Set(baselineErrors.map(signature)), candidates = [], rejected = [];
+  const candidates = [], rejected = [];
   const distinct = new Set();
   for (const ps of paths) {
     const id = JSON.stringify(ps); if (distinct.has(id)) continue; distinct.add(id);
-    const tracks = ps.slice(1).map((p, i) => seg(ps[i], p, net, layer, width));
-    const checked = DRC.checkGeometry({ ...model, tracks: [...model.tracks, ...tracks] }, options);
-    const failures = checked.findings.filter(f => f.level === 'error' && (!old.has(signature(f)) || f.code === 'D004' && f.net === net));
-    if (failures.length) { rejected.push({ points: ps, findings: failures }); continue; }
+    const tracks = [{ net, layer, width, points: ps }], { findings, warnings, remainingErrors } = check(tracks);
+    if (findings.length) { rejected.push({ points: ps, findings }); continue; }
     const measured = routeMetrics(ps);
-    candidates.push({ tracks: [{ net, layer, width, points: ps }], vias: [], metrics: measured,
+    candidates.push({ tracks, vias: [], metrics: measured, warnings, remainingErrors,
       scoreMil: measured.lengthMil + measured.bends * bendCost, reason: request.reason,
-      warnings: checked.findings.filter(f => f.level === 'warn' && !baseline.findings.some(oldFinding => JSON.stringify(oldFinding) === JSON.stringify(f))),
       pending: ['Native DRC', 'Return path', 'Impedance', 'Manufacturing'], executionStatus: 'NOT_EXECUTED' });
   }
   candidates.sort((a, b) => a.scoreMil - b.scoreMil || a.metrics.rightAngles - b.metrics.rightAngles);
-  return { ok: candidates.length > 0, geometryHash: fingerprint(model), candidates, rejected,
-    baselineFindings: baselineErrors, baselineClean: baselineErrors.length === 0,
-    incrementalOnly: baselineErrors.length > 0, acceptance: baselineErrors.length ? 'NO_NEW_ERRORS_ON_LISTED_BASELINE' : 'BASELINE_AND_CANDIDATE_CLEAN',
+  return { ...report(candidates.length > 0), candidates, rejected,
     search: { expanded, exhausted, maxNodes, gridMil: grid },
     scope: 'Single-layer new two-terminal net; candidate is checked incrementally against every listed baseline error and does not clear it. Baseline findings remain; no copper written.' };
 }
 
-/** Single-ended length compensation in an explicitly assigned lane, not a differential-pair solver. */
+// Local coordinates: increasing along the run, signed displacement across it.
+function wavesAt(y, extra, side, spacing, spec, lo, hi) {
+  const { waves, pitchMil: pitch, bevelMil: b, startMil: start } = spec;
+  need([1, -1].includes(side) && Number.isInteger(waves) && waves >= 1 && waves <= 16, 'explicit side and 1..16 waves required');
+  const cell = waves === 1 ? pitch : pitch - 2 * b;
+  need([pitch, b, start].every(Number.isFinite) && b > 0 && cell >= spacing + 4 * b
+    && start > lo && start + waves * pitch < hi, 'invalid meander dimensions or self spacing');
+  const amplitude = (extra / waves + b * (8 - 4 * Math.SQRT2)) / 2;
+  need(amplitude > 2 * b && 2 * b * Math.SQRT2 >= spacing, 'target length or bevel cannot maintain separated meander legs');
+  const points = [];
+  for (let i = 0; i < waves; i++) {
+    for (const [dx, dy] of [[0, 0], [b, b], [b, amplitude - b], [2 * b, amplitude],
+      [cell - 2 * b, amplitude], [cell - b, amplitude - b], [cell - b, b], [cell, 0]]) {
+      points.push([start + i * pitch + dx, y + side * dy]);
+    }
+  }
+  return points;
+}
+
 function meanderCandidate(design, geometry, request) {
-  const model = modelOf(design, geometry), opt = ruleOptions(design, false), rules = { ...DRC.DEFAULTS, ...opt.rules };
-  const a = endpoint(model, request.from), b = endpoint(model, request.to), net = request.net;
-  need(a.net === net && b.net === net && request.from !== request.to && model.pads.filter(p => p.net === net).length === 2, 'meander needs a two-terminal net');
-  need(!(design.expect?.pairs || []).some(p => p.includes(net)), 'single-ended meander cannot claim differential-pair routing');
-  need(!model.tracks.some(t => t.net === net) && !model.vias.some(v => v.net === net), 'meander only plans a new net, not old copper rework');
-  need(design.powers?.[net] !== 'down' && !/^(NC|DNC\d*|N\/C)$/i.test(net), 'ground/NC meander is unsupported');
-  need(typeof request.reason === 'string' && request.reason.trim().length >= 8, 'meander engineering reason required');
-  const { layer, width, waves, pitchMil: pitch, bevelMil: bevel, startMil: start, targetLengthMil: target, toleranceMil: tolerance } = request;
-  need(model.copperLayers.includes(layer) && sameLayer(a.layer, layer) && sameLayer(b.layer, layer), 'meander layer must reach both pads');
-  need(Number.isFinite(width) && width >= Math.max(rules.minTrack, opt.netWidths[net] || 0), 'meander width below rule');
-  need(['x', 'y'].includes(request.axis) && [1, -1].includes(request.side) && Number.isInteger(waves) && waves >= 1 && waves <= 16,
-    'explicit meander axis, side and 1..16 waves required');
-  need([pitch, bevel, start, target, tolerance].every(Number.isFinite) && bevel > 0 && pitch > 4 * bevel
-    && tolerance >= 0 && target > 0 && pitch >= width + rules.clearance + 4 * bevel, 'invalid meander dimensions or self spacing');
+  const { rules, signal, check, report } = planner(design, geometry, request);
+  const [a, b] = signal(request);
+  const { net, layer, width, targetLengthMil: target, toleranceMil: tolerance } = request;
+  need(['x', 'y'].includes(request.axis) && Number.isFinite(target) && target > 0 && Number.isFinite(tolerance) && tolerance >= 0,
+    'explicit meander axis, target and tolerance required');
   const bounds = request.bounds;
   need(bounds && ['x1', 'y1', 'x2', 'y2'].every(k => Number.isFinite(bounds[k])) && bounds.x1 < bounds.x2 && bounds.y1 < bounds.y2,
     'explicit meander lane rectangle required');
   const u = p => request.axis === 'x' ? [p.x, p.y] : [p.y, p.x], s = u(a), t = u(b);
-  need(Math.abs(s[1] - t[1]) < 1e-7 && t[0] > s[0] && start > s[0] && start + waves * pitch < t[0], 'aligned increasing endpoints and interior wave region required');
-  const straight = t[0] - s[0], amplitude = ((target - straight) / waves + bevel * (8 - 4 * Math.SQRT2)) / 2;
-  need(amplitude >= 2 * bevel && 2 * bevel * Math.SQRT2 >= width + rules.clearance, 'target length or bevel cannot maintain separated meander legs');
-  const ps = [s, [start, s[1]]];
-  for (let i = 0; i < waves; i++) {
-    const x = start + i * pitch, y = s[1], sign = request.side;
-    for (const [dx, dy] of [[bevel, bevel], [bevel, amplitude - bevel], [2 * bevel, amplitude],
-      [pitch - 2 * bevel, amplitude], [pitch - bevel, amplitude - bevel], [pitch - bevel, bevel], [pitch, 0]]) ps.push([x + dx, y + sign * dy]);
-  }
-  ps.push(t);
+  need(Math.abs(s[1] - t[1]) < 1e-7 && t[0] > s[0], 'aligned increasing endpoints required');
+  const ps = [s, ...wavesAt(s[1], target - (t[0] - s[0]), request.side, width + rules.clearance, request, s[0], t[0]), t];
   const points = compact(ps.map(p => request.axis === 'x' ? p : [p[1], p[0]]));
   need(points.every(p => p[0] - width / 2 >= bounds.x1 && p[0] + width / 2 <= bounds.x2
     && p[1] - width / 2 >= bounds.y1 && p[1] + width / 2 <= bounds.y2), 'meander copper exceeds its assigned lane');
-  const tracks = points.slice(1).map((p, i) => seg(points[i], p, net, layer, width));
-  const selfFailures = [];
-  const touches = (a, b) => [[a.x1, a.y1], [a.x2, a.y2]].some(([x, y]) =>
-    [[b.x1, b.y1], [b.x2, b.y2]].some(([u, v]) => Math.hypot(x - u, y - v) < 1e-6));
-  for (let i = 0; i < tracks.length; i++) for (let j = i + 1; j < tracks.length; j++)
-    if (!touches(tracks[i], tracks[j]) && segmentGap(tracks[i], tracks[j]) < width + rules.clearance - 1e-7)
-      selfFailures.push({ code: 'SELF_CLEARANCE', segments: [i, j] });
-  const existing = DRC.checkGeometry(model, opt);
-  const baselineErrors = existing.findings.filter(f => f.level === 'error');
-  const old = new Set(baselineErrors.map(f => JSON.stringify(f)));
-  const checked = DRC.checkGeometry({ ...model, tracks: [...model.tracks, ...tracks] }, opt);
-  const failures = checked.findings.filter(f => f.level === 'error' && (!old.has(JSON.stringify(f)) || f.code === 'D004' && f.net === net));
+  const tracks = [{ net, layer, width, points }], { findings, warnings, remainingErrors } = check(tracks);
   const measured = routeMetrics(points);
-  return { ok: !failures.length && !selfFailures.length && Math.abs(measured.lengthMil - target) <= tolerance,
-    geometryHash: fingerprint(model), findings: [...failures, ...selfFailures], baselineFindings: baselineErrors,
-    baselineClean: baselineErrors.length === 0, incrementalOnly: baselineErrors.length > 0,
-    acceptance: baselineErrors.length ? 'NO_NEW_ERRORS_ON_LISTED_BASELINE' : 'BASELINE_AND_CANDIDATE_CLEAN',
-    warnings: checked.findings.filter(f => f.level === 'warn' && !existing.findings.some(oldFinding => JSON.stringify(oldFinding) === JSON.stringify(f))),
-    tracks: [{ net, layer, width, points }], vias: [], metrics: measured, targetLengthMil: target, toleranceMil: tolerance,
-    executionStatus: 'NOT_EXECUTED', scope: 'Single-ended geometric compensation only; incrementally checked against listed baseline errors that remain unresolved; no pair coupling, impedance, timing or native DRC acceptance.' };
+  if (Math.abs(measured.lengthMil - target) > tolerance + G.EPS) findings.push({ code: 'TARGET_LENGTH', net });
+  return { ...report(!findings.length), findings, warnings, remainingErrors, tracks, vias: [], metrics: measured, targetLengthMil: target, toleranceMil: tolerance,
+    scope: 'Single-ended geometric compensation only; no pair coupling, impedance, timing or native DRC acceptance.' };
 }
-module.exports = { routeCandidates, meanderCandidate, routeMetrics, chamfer };
+
+function bundleCandidates(design, geometry, request) {
+  const { model, pcb, rules, check, report } = planner(design, geometry, request);
+  const matches = (pcb.review?.corridors || []).filter(c => c.name === request.corridor);
+  need(typeof request.corridor === 'string' && request.corridor.trim() && matches.length === 1, 'name one unique linked corridor');
+  const { lanes, pair, i, lo, hi, sign, capacity } = resolveBundle(design, model, matches[0]);
+  need(capacity.ok, 'corridor is oversubscribed');
+  const tuning = request.tuning;
+  if (tuning !== undefined) {
+    need(!pair, 'single-ended tuning cannot separate a differential pair');
+    need(Number.isFinite(tuning?.targetLengthMil) && tuning.targetLengthMil > 0 && Number.isFinite(tuning.toleranceMil)
+      && tuning.toleranceMil >= 0 && Array.isArray(tuning.sides) && tuning.sides.length === lanes.length
+      && tuning.sides.every(s => s === 1 || s === -1), 'explicit target, tolerance and one side per lane required');
+  }
+  const swap = p => i ? [p[1], p[0]] : p;
+  // Compare the original pad axes too. Compacting an already parallel bus to
+  // minimum pitch adds two unnecessary doglegs per lane.
+  const patterns = [lanes.map(lane => lane.at)];
+  if (!pair) for (const bank of ['from', 'to']) {
+    const positions = lanes.map(lane => lane[bank][1 - i]);
+    if (!patterns.some(existing => existing.every((v, n) => v === positions[n]))) patterns.push(positions);
+  }
+  const runs = lanes.map(({ net, layer, width, from, to }, n) => {
+    need(!model.tracks.some(t => t.net === net) && !model.vias.some(v => v.net === net), `${net} already has copper`);
+    const [a, b] = (sign > 0 ? [from, to] : [to, from]).map(swap);
+    return (at, entry, exit) => {
+      const left = Math.abs(at - a[1]), right = Math.abs(at - b[1]);
+      need(a[0] + left <= lo + G.EPS && b[0] - right >= hi - G.EPS, `insufficient 45-degree approach space for ${net}`);
+      const base = b[0] - a[0] + (left + right) * (Math.SQRT2 - 1);
+      const extra = tuning ? tuning.targetLengthMil - base : 0;
+      need(!tuning || extra >= -tuning.toleranceMil - G.EPS, `target shorter than the baseline for ${net}`);
+      const wave = tuning && extra > tuning.toleranceMil + G.EPS
+        ? wavesAt(at, extra, tuning.sides[n], width + rules.clearance, tuning, lo, hi) : [];
+      const x = entry ? lo - left : a[0], y = exit ? hi + right : b[0];
+      const pts = compact([a, [x, a[1]], [x + left, at], ...wave, [y - right, at], [y, b[1]], b].map(swap));
+      return { net, layer, width, points: sign > 0 ? pts : pts.reverse() };
+    };
+  });
+  const seen = new Set(), candidates = [], rejected = [];
+  for (const pattern of patterns) for (const entry of [false, true]) for (const exit of [false, true]) {
+    let tracks;
+    try { tracks = runs.map((run, n) => run(pattern[n], entry, exit)); }
+    catch (e) {
+      if (!e.message.startsWith('PCB tools:')) throw e;
+      if (!seen.has(e.message)) rejected.push({ findings: [{ code: 'LANE_GEOMETRY', msg: e.message }] });
+      seen.add(e.message); continue;
+    }
+    const key = JSON.stringify(tracks);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const { findings, warnings, remainingErrors } = check(tracks);
+    const metrics = tracks.map(t => ({ net: t.net, ...routeMetrics(t.points) }));
+    if (tuning) for (const m of metrics) {
+      if (Math.abs(m.lengthMil - tuning.targetLengthMil) > tuning.toleranceMil + G.EPS) findings.push({ code: 'TARGET_LENGTH', net: m.net });
+    }
+    if (findings.length) { rejected.push({ findings, metrics }); continue; }
+    const lengths = metrics.map(m => m.lengthMil);
+    candidates.push({ tracks, vias: [], metrics, warnings, remainingErrors, skewMil: Math.max(...lengths) - Math.min(...lengths),
+      bends: metrics.reduce((sum, m) => sum + m.bends, 0), totalMil: lengths.reduce((sum, l) => sum + l, 0),
+      executionStatus: 'NOT_EXECUTED', reason: request.reason });
+  }
+  candidates.sort((a, b) => a.bends - b.bends || a.totalMil - b.totalMil);
+  return { ...report(candidates.length > 0), pair, capacity, candidates, rejected,
+    scope: 'One declared single-layer corridor. Pair spacing is controlled on the common run only; no electrical or manufacturing qualification.' };
+}
+module.exports = { routeCandidates, meanderCandidate, bundleCandidates, routeMetrics, chamfer };

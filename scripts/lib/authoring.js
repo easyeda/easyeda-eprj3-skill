@@ -32,6 +32,7 @@ function toolsFor(input, geometry) {
     placement: request => require('./pcb-placement').placementCandidates(input(), geometry, request),
     compare: request => require('./pcb-placement').comparePlacements(input(), geometry, request),
     route: request => require('./pcb-routing').routeCandidates(input(), geometry, request),
+    bundle: request => require('./pcb-routing').bundleCandidates(input(), geometry, request),
     meander: request => require('./pcb-routing').meanderCandidate(input(), geometry, request),
     routingOrder: declarations => require('./pcb-relations').routingOrder(input(), geometry, declarations),
     capacity: request => require('./pcb-relations').corridorCapacity(request)

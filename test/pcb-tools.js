@@ -34,6 +34,17 @@ function fixture() {
 const request = { net: 'SIG', from: 'A.1', to: 'B.1', layer: 1, width: 8, gridMil: 20, maxNodes: 4000,
   bendPenaltyMil: 24, reason: 'Connect the explicit signal endpoints without disturbing protected copper' };
 const candidate = (place, id = 'one') => ({ id, place, reason: 'Keep the synthetic service group aligned and leave signal access clear' });
+const bundleRequest = { corridor: 'bank', reason: 'Use the reserved span for both two-terminal signals' };
+function bank() {
+  const { design, geometry } = fixture();
+  for (const f of geometry.footprints.slice(0, 2)) Object.assign(f.pads[1], { net: 'DATA', at: [0, 40] });
+  const corridor = { name: 'bank', axis: 'x', layer: 1, bounds: { x1: 230, y1: 120, x2: 500, y2: 320 },
+    wallClearanceMil: 6, betweenClearanceMil: 12, endpointRefs: ['A', 'B'],
+    demand: [{ net: 'SIG', widthMil: 8 }, { net: 'DATA', widthMil: 8 }],
+    links: [{ from: 'A.1', to: 'B.1' }, { from: 'A.2', to: 'B.2' }] };
+  design.pcb.review = { corridors: [corridor] };
+  return { design, geometry, corridor, tools: pcbTools(design, geometry) };
+}
 
 try {
   check('raw and generator designs honor the same review, including rotation of a local pad', () => {
@@ -157,6 +168,158 @@ try {
     delete design.pcb.review.corridors[0].endpointRefs;
     assert(reviewRelations(design, geometry).findings.some(f => f.code === 'R005'));
   });
+  check('the path search detours around a foreign reservation before a track exists', () => {
+    const { design, geometry } = fixture();
+    const c = { name: 'reserved', axis: 'x', layer: 1, bounds: { x1: 300, y1: 176, x2: 410, y2: 224 },
+      wallClearanceMil: 6, betweenClearanceMil: 6, demand: [{ net: 'AUX', widthMil: 8 }], endpointRefs: [] };
+    design.pcb.review = { corridors: [c] };
+    const tools = pcbTools(design, geometry), result = tools.route(request);
+    assert(result.ok, JSON.stringify(result));
+    const route = result.candidates[0];
+    assert(route.metrics.bends > 0); assert.equal(route.metrics.rightAngles, 0);
+    design.pcb.tracks = route.tracks;
+    assert.equal(tools.review().errors, 0);
+    design.pcb.tracks = []; c.layer = 2;
+    assert.equal(tools.route(request).candidates[0].metrics.bends, 0);
+    c.layer = 1; c.bounds.y2 = 300;
+    const blocked = tools.meander({ ...request, axis: 'x', side: 1, waves: 1, pitchMil: 200, bevelMil: 10,
+      startMil: 250, targetLengthMil: 726.56854, toleranceMil: 0.01, bounds: { x1: 90, y1: 180, x2: 660, y2: 320 } });
+    assert.equal(blocked.ok, false); assert.equal(blocked.acceptance, 'REJECTED');
+    assert(blocked.findings.some(f => f.code === 'R011'));
+  });
+  check('placement probes reject obstructed approaches and prefer a straight bus without committing copper', () => {
+    const { design, tools } = bank(), before = JSON.stringify(design);
+    const candidates = [candidate({ C: [160, 205, 0] }, 'blocked'), candidate({ B: [560, 220, 0] }, 'offset'),
+      candidate({ B: [650, 200, 0] }, 'straight')];
+    assert.equal(tools.compare({ candidates }).candidates.length, 3);
+    const probeBundle = { corridor: 'bank' }, result = tools.compare({ candidates, probeBundle });
+    assert.deepEqual(result.candidates.map(c => c.id), ['straight', 'offset']);
+    assert.equal(result.candidates[0].metrics.bundle.bends, 0);
+    assert.equal(result.rejected[0].reason, 'NO_CHECKED_BUNDLE');
+    assert.equal(result.rejected[0].id, 'blocked');
+    assert.equal(JSON.stringify(design), before);
+    assert.throws(() => tools.compare({ candidates: Array(9).fill(candidates[0]), probeBundle }), /8 placement/);
+  });
+  check('sequential bundles distinguish remaining errors and preserve the first group', () => {
+    const { design, geometry, tools, corridor } = bank();
+    const next = structuredClone(corridor);
+    next.name = 'next'; next.endpointRefs = ['C', 'D'];
+    next.bounds = { x1: 260, y1: 400, x2: 500, y2: 540 };
+    for (let n = 0; n < 2; n++) {
+      const net = 'NEXT' + n;
+      next.demand[n].net = net; next.links[n] = { from: `C.${n + 1}`, to: `D.${n + 1}` };
+      const f = geometry.footprints[n + 2];
+      f.pads = geometry.footprints[n].pads.map((p, k) => ({ ...p, net: 'NEXT' + k }));
+    }
+    design.pcb.place.C = [100, 450, 0]; design.pcb.review.corridors.push(next);
+    design.pcb.mode = 'placed-only';
+    const first = tools.bundle(bundleRequest).candidates[0];
+    assert.deepEqual(first.remainingErrors.filter(f => f.code === 'D004').map(f => f.net), ['NEXT0', 'NEXT1']);
+    assert.equal(first.remainingErrors.filter(f => f.code === 'R105').length, 2);
+    design.pcb.mode = 'routed'; design.pcb.tracks = structuredClone(first.tracks);
+    const second = tools.bundle({ ...bundleRequest, corridor: 'next' }).candidates[0];
+    assert.deepEqual(second.remainingErrors, []); assert.deepEqual(design.pcb.tracks, first.tracks);
+    design.pcb.tracks.push(...second.tracks);
+    assert.equal(tools.review().errors, 0);
+    assert.equal(DRC.checkGeometry(modelOf(design, geometry), {}).errors, 0);
+    design.pcb.review.corridors[1].name = 'bank';
+    assert(tools.review().findings.some(f => f.code === 'R005'));
+  });
+  check('declared pairs share aligned lanes, never split into two independent route calls', () => {
+    const { design, geometry, tools } = bank();
+    design.expect = { pairs: [['DATA', 'SIG']] }; design.pcb.review.pairMaxSkewMil = 0;
+    design.pcb.mode = 'placed-only';
+    assert.deepEqual(tools.review().skipped.filter(s => s.rule === 'R105').map(s => s.net), ['SIG', 'DATA']);
+    const before = JSON.stringify({ design, geometry }), result = tools.bundle(bundleRequest);
+    assert(result.ok && result.pair, JSON.stringify(result)); assert.equal(result.candidates.length, 4);
+    assert.equal(JSON.stringify({ design, geometry }), before);
+    assert.throws(() => tools.bundle({ ...bundleRequest, tuning: {} }), /differential/);
+    assert.throws(() => tools.route(request), /differential/);
+    const best = result.candidates[0];
+    assert.deepEqual(best.vias, []); assert.equal(best.skewMil, 0);
+    assert.deepEqual(best.tracks.map(t => t.points[1][1]), [210, 230]);
+    assert(best.metrics.every(m => m.rightAngles === 0));
+    design.pcb.mode = 'routed'; design.pcb.tracks = best.tracks;
+    assert.equal(tools.review().errors, 0);
+    assert.equal(DRC.checkGeometry(modelOf(design, geometry), { rules: { clearance: 6 } }).errors, 0);
+    assert.throws(() => tools.bundle(bundleRequest), /already has copper/);
+    best.tracks[0].points = [[100, 200], [650, 200]];
+    const errors = tools.review().findings.map(f => f.code);
+    assert(errors.includes('R106') && errors.includes('R104'));
+    best.tracks[0].points[0][0]++;
+    assert(tools.review().findings.some(f => f.code === 'R105'));
+  });
+  check('reverse vertical bundles work on a common enabled layer with through pads', () => {
+    const { design, geometry, tools, corridor } = bank();
+    design.pcb.place.A = [200, 540, -90]; design.pcb.place.B = [200, 70, -90];
+    corridor.axis = 'y'; corridor.layer = 2; corridor.bounds = { x1: 120, y1: 230, x2: 320, y2: 450 };
+    assert.throws(() => tools.bundle(bundleRequest), /layer/);
+    for (const f of geometry.footprints.slice(0, 2)) for (const p of f.pads) Object.assign(p, { layer: 12, hole: 4 });
+    const invalid = tools.bundle(bundleRequest);
+    assert(!invalid.ok && invalid.rejected[0].findings.some(f => f.code === 'D009'));
+    for (const f of geometry.footprints.slice(0, 2)) for (const p of f.pads) Object.assign(p, { width: 22, height: 22, hole: 12 });
+    const result = tools.bundle(bundleRequest);
+    assert(result.ok, JSON.stringify(result));
+    const tracks = result.candidates[0].tracks;
+    assert.equal(result.candidates[0].bends, 0);
+    assert(tracks.every(t => t.layer === 2));
+    assert.deepEqual(tracks[0].points[0], [200, 540]); assert.deepEqual(tracks[1].points.at(-1), [240, 70]);
+    design.pcb.tracks = tracks; tracks[0].points.reverse();
+    assert.equal(tools.review().errors, 0);
+    design.pcb.vias = [{ net: 'SIG', at: [210, 300], diameter: 20, drill: 12 }];
+    assert(tools.review().findings.some(f => f.code === 'R105'));
+  });
+  check('single-ended bundle compensation honors both the geometric target and authored skew', () => {
+    const { design, tools, geometry } = bank();
+    geometry.footprints[1].pads[0].at[0] -= 10;
+    design.pcb.review.lengthGroups = [{ name: 'data', nets: ['DATA', 'SIG'], toleranceMil: 0.01, targetLengthMil: 680 }];
+    const short = tools.bundle(bundleRequest);
+    assert.equal(short.ok, false); assert.equal(short.candidates.length, 0);
+    assert(short.rejected.every(r => r.findings.some(f => f.code === 'R102')));
+    const tuning = { targetLengthMil: 680, toleranceMil: 0.01, waves: 2, startMil: 250, pitchMil: 100, bevelMil: 10, sides: [-1, 1] };
+    const before = JSON.stringify(design), result = tools.bundle({ ...bundleRequest, tuning });
+    assert(result.ok && !result.pair, JSON.stringify(result));
+    const best = result.candidates[0];
+    assert(best.metrics.every(m => Math.abs(m.lengthMil - 680) <= 0.01 && m.rightAngles === 0));
+    assert(best.skewMil < 0.01); assert.equal(JSON.stringify(design), before);
+    const collision = tools.bundle({ ...bundleRequest, tuning: { ...tuning, sides: [1, -1] } });
+    assert(!collision.ok && !collision.candidates.length);
+    assert(collision.rejected[0].findings.some(f => f.code === 'R106'));
+    const tooShort = tools.bundle({ ...bundleRequest, tuning: { ...tuning, targetLengthMil: 200 } });
+    assert(!tooShort.ok && tooShort.rejected.every(r => /shorter/.test(r.findings[0].msg)));
+    design.pcb.tracks = best.tracks;
+    assert.equal(tools.review().errors, 0);
+    design.pcb.review.lengthGroups[0].targetLengthMil = 620;
+    const issues = tools.review().findings;
+    assert.equal(issues.length, 2); assert(issues.every(f => f.code === 'R107' && Math.abs(f.deltaMil + 60) < 0.01));
+  });
+  check('a hand-authored shortcut cannot inflate length through a folded turn', () => {
+    const { design, tools } = bank();
+    design.pcb.tracks = tools.bundle(bundleRequest).candidates.find(c => c.bends === 4).tracks;
+    const points = design.pcb.tracks[0].points;
+    points.splice(2, 0, [300, 210], [300, 180], [300, 210]);
+    assert(tools.review().findings.some(f => f.code === 'R106' && /turn/.test(f.msg)));
+    points.splice(2, 3, [300, 210], [350, 210]);
+    assert.equal(tools.review().errors, 0);
+  });
+  check('bundle rejections preserve endpoint identity, order, width, ownership and obstacles', () => {
+    const { design, corridor, tools } = bank();
+    assert.throws(() => tools.route(request), /bundle/);
+    design.pcb.place.B[2] = 180;
+    assert.throws(() => tools.bundle(bundleRequest), /order/);
+    design.pcb.place.B[2] = 0;
+    design.nets = { DATA: { class: 'wide' } }; design.netClasses = { wide: { width: 20 } };
+    assert.throws(() => tools.bundle(bundleRequest), /width/);
+    design.nets.DATA = { power: 'up' };
+    assert.throws(() => tools.bundle(bundleRequest), /power/);
+    design.nets = {}; design.pcb.place.C = [380, 210, 0];
+    const blocked = tools.bundle(bundleRequest);
+    assert(!blocked.ok && blocked.rejected.every(r => r.findings.some(f => f.code === 'R011')));
+    corridor.endpointRefs.push('C');
+    assert.throws(() => tools.bundle(bundleRequest), /endpointRefs/);
+    corridor.endpointRefs.pop(); corridor.links[0].to = 'B.2';
+    assert.throws(() => tools.bundle(bundleRequest), /actual pads/);
+  });
   check('candidate routes report baseline errors instead of claiming they were cleared', () => {
     const { design, geometry } = fixture();
     design.pcb.tracks = [{ net: 'ALT', layer: 1, width: 2, points: [[400, 400], [450, 400]] }];
@@ -252,6 +415,8 @@ try {
     assert.equal(built.status, 0, built.stderr);
     const disk = JSON.parse(fs.readFileSync(report)).drc, candidate = DRC.checkGeometry(modelOf(design, geometry), require('../scripts/lib/pcb-model').ruleOptions(design, false));
     assert.equal(candidate.errors, disk.errors); assert.equal(candidate.counts.tracks, disk.counts.tracks);
+    design.parts[0].pins['2'] = 'REASSIGNED';
+    assert.throws(() => modelOf(design, geometry), /stale pad net/);
   });
   check('build gates declared service relations before creating or replacing a project', () => {
     const raw = JSON.parse(fs.readFileSync(path.join(root, 'test/fixtures/ai-resistor-link.json'), 'utf8'));
@@ -259,6 +424,41 @@ try {
     const file = path.join(tmp, 'relation-fail.json'), dir = path.join(tmp, 'must-not-create'); fs.writeFileSync(file, JSON.stringify(raw));
     const r = spawnCaptured(process.execPath, [path.join(root, 'scripts/build.js'), '--design', file, '--dir', dir, '--quiet'], { cwd: root });
     assert.equal(r.status, 1); assert.match(r.stderr, /R007/); assert.equal(fs.existsSync(dir), false);
+  });
+  check('linked pair goes through library geometry, build and disk DRC; rejected edits preserve the output', () => {
+    const raw = JSON.parse(fs.readFileSync(path.join(root, 'test/fixtures/ai-resistor-link.json'), 'utf8'));
+    const file = path.join(tmp, 'pair.json'), dir = path.join(tmp, 'pair'), report = path.join(tmp, 'pair-report.json');
+    raw.pcb = { place: { R1: [100, 150, 90], R2: [400, 150, -90] }, mode: 'placed-only',
+      review: { pairMaxSkewMil: 0.01, corridors: [{ name: 'bank', axis: 'x', layer: 1,
+        bounds: { x1: 190, y1: 100, x2: 310, y2: 200 }, wallClearanceMil: 10, betweenClearanceMil: 12,
+        demand: [{ net: 'RETURN', widthMil: 10 }, { net: 'LINK', widthMil: 10 }], endpointRefs: ['R1', 'R2'],
+        links: [{ from: 'R1.1', to: 'R2.2' }, { from: 'R1.2', to: 'R2.1' }] }] } };
+    raw.expect = { pairs: [['RETURN', 'LINK']] };
+    const build = (...args) => {
+      fs.writeFileSync(file, JSON.stringify(raw));
+      return spawnCaptured(process.execPath, [path.join(root, 'scripts/build.js'), '--design', file, '--dir', dir, '--quiet', ...args], { cwd: root });
+    };
+    const geo = build('--geometry'); assert.equal(geo.status, 0, geo.stderr);
+    const result = pcbTools(D.readDesign(file), JSON.parse(geo.stdout)).bundle(bundleRequest);
+    assert(result.ok, JSON.stringify(result));
+    raw.pcb.mode = 'routed'; raw.pcb.tracks = result.candidates[0].tracks;
+    const built = build('--report', report); assert.equal(built.status, 0, built.stderr);
+    const saved = JSON.parse(fs.readFileSync(report));
+    assert.equal(saved.layoutReview.errors, 0); assert.equal(saved.drc.errors, 0);
+    assert.equal(saved.pcb.tools.candidatesReviewed, false);
+    const folder = path.join(dir, 'pcb'), board = path.join(folder, fs.readdirSync(folder).find(n => n.endsWith('.epcb2')));
+    const disk = DRC.pcbGeometry(board), before = fs.readFileSync(board);
+    assert.equal(disk.vias.length, 0); assert(disk.tracks.every(t => t.layer === 1));
+    for (const route of raw.pcb.tracks) {
+      const lengths = disk.tracks.filter(t => t.net === route.net).map(t => Math.hypot(t.x2 - t.x1, t.y2 - t.y1));
+      assert(Math.abs(lengths.reduce((n, l) => n + l, 0) - routeMetrics(route.points).lengthMil) < 0.001);
+    }
+    raw.pcb.review.corridors[0].betweenClearanceMil = 14;
+    const rejected = build('--force'); assert.equal(rejected.status, 1); assert.match(rejected.stderr, /R106.*12\.000 mil gap, minimum 14 mil/);
+    assert.deepEqual(fs.readFileSync(board), before);
+    delete raw.pcb.review; raw.pcb.tracks.pop();
+    const missing = build('--force'); assert.equal(missing.status, 1); assert.match(missing.stderr, /R101/);
+    assert.deepEqual(fs.readFileSync(board), before);
   });
   console.log('PASS: ' + count + ' integrated PCB tool groups; no EDA session was opened');
 } finally { fs.rmSync(tmp, { recursive: true, force: true }); }

@@ -5,17 +5,13 @@
  * this repository's geometry. No source CLI, global context or writer is copied.
  * Explicit candidates only: the AI selects a result and authors pcb.place.
  */
-const crypto = require('node:crypto');
 const G = require('./geom');
 const DRC = require('./drc');
-const M = require('./pcb-model');
 const { review } = require('./layout-review');
-const { need, point, pose, pcbOf, modelOf, ruleOptions, endpoint, envelope, center, baselineAt } = M;
+const { bundleCandidates } = require('./pcb-routing');
+const { need, point, pose, pcbOf, modelOf, ruleOptions, endpoint, envelope, center, baselineAt, fingerprint } = require('./pcb-model');
 const angleEqual = (a, b) => Math.abs(((a - b) % 360 + 540) % 360 - 180) < 0.001;
 const samePose = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.001 && angleEqual(a[2], b[2]);
-const fingerprint = model => crypto.createHash('sha256').update(JSON.stringify([
-  model.outline, model.copperLayers, model.footprints, model.pads, model.tracks, model.vias, model.placements
-])).digest('hex');
 
 function placementChecks(design, geometry, current, placements, pending = []) {
   const proposed = modelOf(design, geometry, placements);
@@ -45,7 +41,7 @@ function placementChecks(design, geometry, current, placements, pending = []) {
 function metrics(design, model, links = []) {
   const rails = new Set(Object.keys(design.powers || {})), byNet = new Map();
   for (const p of model.pads) {
-    if (!p.net || rails.has(p.net) || /^(NC|DNC\d*|N\/C)$/i.test(p.net)) continue;
+    if (!p.net || rails.has(p.net) || design.nets?.[p.net]?.power || /^(NC|DNC\d*|N\/C)$/i.test(p.net)) continue;
     if (!byNet.has(p.net)) byNet.set(p.net, []);
     byNet.get(p.net).push(p);
   }
@@ -73,6 +69,9 @@ function metrics(design, model, links = []) {
 
 function comparePlacements(design, geometry, request) {
   need(request && Array.isArray(request.candidates) && request.candidates.length >= 1 && request.candidates.length <= 128, 'supply 1..128 explicit placement candidates');
+  const probe = request.probeBundle;
+  if (probe !== undefined) need(probe && typeof probe.corridor === 'string' && request.candidates.length <= 8,
+    'probeBundle requires a named corridor and at most 8 placement alternatives');
   const before = modelOf(design, geometry), ids = new Set(), accepted = [], rejected = [];
   for (const candidate of request.candidates) {
     need(candidate && typeof candidate.id === 'string' && candidate.id && !ids.has(candidate.id), 'unique candidate id required'); ids.add(candidate.id);
@@ -89,11 +88,24 @@ function comparePlacements(design, geometry, request) {
         const ref = pending.splice(i, 1)[0]; placed[ref] = candidate.place[ref]; order.push(ref);
       }
       if (pending.length) { rejected.push({ id: candidate.id, reason: 'NO_SAFE_SERIAL_ORDER', blocked: pending }); continue; }
+      const score = metrics(design, result.model, request.links);
+      if (probe) {
+        const pcbSpec = { ...pcbOf(design), place: result.model.placements };
+        const trial = bundleCandidates({ ...design, pcbSpec }, geometry, { ...probe, reason: candidate.reason });
+        if (!trial.ok) {
+          rejected.push({ id: candidate.id, reason: 'NO_CHECKED_BUNDLE', corridor: probe.corridor, rejected: trial.rejected });
+          continue;
+        }
+        const { bends, totalMil, skewMil } = trial.candidates[0];
+        score.bundle = { corridor: probe.corridor, alternatives: trial.candidates.length, bends, totalMil, skewMil };
+      }
       accepted.push({ id: candidate.id, reason: candidate.reason, place: structuredClone(candidate.place),
-        serialOrder: order, metrics: metrics(design, result.model, request.links), executionStatus: 'NOT_EXECUTED' });
+        serialOrder: order, metrics: score, executionStatus: 'NOT_EXECUTED' });
     } catch (error) { rejected.push({ id: candidate.id, reason: error.message }); }
   }
-  accepted.sort((a, b) => a.metrics.crossings - b.metrics.crossings || a.metrics.serviceDistanceMil - b.metrics.serviceDistanceMil
+  accepted.sort((a, b) => a.metrics.crossings - b.metrics.crossings
+    || (probe && (a.metrics.bundle.bends - b.metrics.bundle.bends || a.metrics.bundle.totalMil - b.metrics.bundle.totalMil))
+    || a.metrics.serviceDistanceMil - b.metrics.serviceDistanceMil
     || a.metrics.hpwlMil - b.metrics.hpwlMil || a.id.localeCompare(b.id));
   return { ok: accepted.length > 0, geometryHash: fingerprint(before), candidates: accepted, rejected,
     scope: 'Row alignment is final-group only. Serial moves retain clearance, service and copper checks. No board is written.' };

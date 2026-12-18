@@ -599,7 +599,7 @@ function main() {
   const { placements, blocks, routed } = Layout.schematic(design, lib);
   const pcbLayout = doPcb ? Layout.pcb(design, lib) : null;
   const pcbMode = pcbLayout?.mode ?? null;
-  const layoutReview = doPcb && (design.pcbSpec.review || design.expect?.pairs?.length)
+  const layoutReview = doPcb && (design.pcbSpec.review || design.expect?.pairs !== undefined)
     ? require('./lib/layout-review').review(design, Layout.geometry(design, lib, true)) : null;
   if (layoutReview?.errors) {
     for (const finding of layoutReview.findings.filter(f => f.level === 'error')) console.error('layout review ' + finding.code + ': ' + finding.msg);

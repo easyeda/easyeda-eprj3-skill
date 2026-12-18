@@ -28,7 +28,7 @@ const I_RULES = {
   I003: { level: 'error', weight: 8, text: 'declared pair missing or unbalanced' },
   I004: { level: 'error', weight: 8, text: 'part value outside its declared range' },
   I005: { level: 'error', weight: 10, text: 'divider wiring or ratio wrong' },
-  I006: { level: 'warn', weight: 2, text: 'declared pair is not routed as a pair' },
+  I006: { level: 'warn', weight: 2, text: 'declared pair requires client verification' },
   I007: { level: 'error', weight: 12, text: 'real-chip pin definitions hand-authored without a source' },
   I008: { level: 'error', weight: 10, text: 'device role binding incomplete, duplicated or conflicting' }
 };
@@ -203,9 +203,8 @@ function runIntent(d, opts) {
         fix: `a differential pair needs the same pin count on both sides — check parts[].pins`
       });
     } else if (!placedOnly) {
-      // routed board: the pair exists, but the local DRC has no gap/skew rule —
-      // say so instead of telling the author to "do it in the client"
-      addW('I006', `pair [${a}, ${b}] is declared; the local checks do not verify pair gap, skew or length`, {
+      // Declared geometry is not an electrical qualification.
+      addW('I006', `pair [${a}, ${b}] is declared; verify full-path coupling, skew and impedance in the client`, {
         fix: `keep the two nets side by side in pcb.tracks with the intended gap and matched length, then verify the pair in the EasyEDA client`
       });
     }

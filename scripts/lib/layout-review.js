@@ -37,6 +37,9 @@ const RULES = {
   R102: { level: 'error', text: 'declared length group exceeds its tolerance' },
   R103: { level: 'warn', text: 'declared length group has no authored copper to measure' },
   R104: { level: 'error', text: 'declared pair exceeds its maximum skew' },
+  R105: { level: 'error', text: 'linked corridor lacks an exact single-layer endpoint path' },
+  R106: { level: 'error', text: 'linked path leaves its corridor or violates routing geometry' },
+  R107: { level: 'error', text: 'linked path misses its declared target length' },
   R007: { level: 'error', text: 'declared same-net service pad edge gap exceeds locality limit' },
   R008: { level: 'error', text: 'declared series terminals face away from source or target' },
   R009: { level: 'error', text: 'declared bus pad order reverses or collapses' },
@@ -250,7 +253,9 @@ function review(design, geometry) {
     }
   }
 
-  for (const pair of (design.expect && Array.isArray(design.expect.pairs) ? design.expect.pairs : [])) {
+  const pairs = design.expect?.pairs;
+  if (pairs !== undefined && !Array.isArray(pairs)) findings.push(finding('R005', 'invalid pair list', 'use expect.pairs: [[netA, netB]]'));
+  for (const pair of (Array.isArray(pairs) ? pairs : [])) {
     if (!Array.isArray(pair) || pair.length !== 2 || pair[0]===pair[1]) {
       findings.push(finding('R005','a pair needs two distinct nets','correct expect.pairs')); continue;
     }
@@ -272,7 +277,7 @@ function review(design, geometry) {
     }
     if (decl && Number.isFinite(decl.pairMaxSkewMil)) {
       const skewMil = Math.abs(lengthOf(a) - lengthOf(b));
-      if (skewMil > decl.pairMaxSkewMil) {
+      if (skewMil > decl.pairMaxSkewMil + G.EPS) {
         findings.push(finding('R104',
           `pair ${a}/${b}: authored length skew ${skewMil.toFixed(2)} mil exceeds ${decl.pairMaxSkewMil}`,
           'lengthen the shorter net in pcb.tracks (length matching is not an impedance qualification)', { pair, skewMil }));
@@ -292,6 +297,16 @@ function review(design, geometry) {
       findings.push(finding('R005', `length group "${group.name}": unknown net(s) ${unknown.join(', ')}`, 'declare only nets that exist in the design', { group }));
       continue;
     }
+    const target = group.targetLengthMil;
+    if (target !== undefined) {
+      const linked = Array.isArray(decl.corridors) && decl.corridors.some(c => Array.isArray(c?.links) && Array.isArray(c.demand)
+        && group.nets.every(n => c.demand.some(d => d?.net === n)));
+      if (!linked || !Number.isFinite(target) || target <= 0 || !Number.isFinite(group.toleranceMil) || group.toleranceMil < 0) {
+        findings.push(finding('R005', 'targetLengthMil requires a positive target, tolerance and a common linked corridor',
+          'bind both endpoints of each net before specifying an absolute length'));
+        continue;
+      }
+    }
     if (!Number.isFinite(group.toleranceMil) || group.toleranceMil < 0) {
       skipped.push({ rule: 'R102', reason: `length group "${group.name}": no explicit toleranceMil — not judged` });
       continue;
@@ -306,7 +321,12 @@ function review(design, geometry) {
     const targetMil = Math.max(...lengths.values());
     for (const net of group.nets) {
       const addMil = targetMil - lengths.get(net);
-      if (addMil > group.toleranceMil) {
+      if (target !== undefined && Math.abs(target - lengths.get(net)) > group.toleranceMil + G.EPS) {
+        const deltaMil = target - lengths.get(net);
+        findings.push(finding('R107', `${net}: length ${lengths.get(net).toFixed(3)} mil misses the ${target} mil target`,
+          `${deltaMil > 0 ? 'lengthen' : 'shorten'} ${net} by ${Math.abs(deltaMil).toFixed(3)} mil`, { net, deltaMil, targetLengthMil: target }));
+      }
+      if (addMil > group.toleranceMil + G.EPS) {
         findings.push(finding('R102',
           `length group "${group.name}": ${net} is ${addMil.toFixed(2)} mil shorter than the group target ${targetMil.toFixed(2)} (tolerance ${group.toleranceMil})`,
           `add ${addMil.toFixed(2)} mil of length to ${net} in pcb.tracks`, { group: group.name, net, addMil, targetMil }));

@@ -4,8 +4,12 @@
 // authorized source workflows against this repository's resolved geometry.
 const G = require('./geom');
 const DRC = require('./drc');
-const { need, endpoint, pcbOf, modelOf, sameLayer, ruleOptions, segmentGap, polygonGap } = require('./pcb-model');
+const { need, endpoint, pcbOf, modelOf, sameLayer, ruleOptions, segmentRectGap, segmentGap, polygonGap, trackSegments, pathIssue } = require('./pcb-model');
 const distance = (a, b) => polygonGap(a.polygon, b.polygon);
+function blocksCorridor(track, corridor, clearance) {
+  return track.layer === corridor.layer && !corridor.demand.some(d => d.net === track.net)
+    && segmentRectGap(track, corridor.bounds) < track.width / 2 + clearance - G.EPS;
+}
 function corridorCapacity(input) {
   need(input && Number.isFinite(input.availableMil) && input.availableMil >= 0, 'explicit corridor width required');
   need([input.wallClearanceMil, input.betweenClearanceMil].every(v => Number.isFinite(v) && v >= 0), 'explicit corridor clearances required');
@@ -18,8 +22,98 @@ function corridorCapacity(input) {
   const ds = input.demand, wall = d => Math.max(input.wallClearanceMil, d.clearanceMil || 0);
   const gaps = ds.slice(1).map((d, i) => Math.max(input.betweenClearanceMil, d.clearanceMil || 0, ds[i].clearanceMil || 0));
   const requiredMil = ds.reduce((n, d) => n + d.widthMil, 0) + gaps.reduce((a, b) => a + b, 0) + wall(ds[0]) + wall(ds[ds.length - 1]);
+  let cursor = (input.availableMil - requiredMil) / 2 + wall(ds[0]);
+  const offsetsMil = ds.map((d, i) => {
+    const offset = cursor + d.widthMil / 2;
+    cursor += d.widthMil + (gaps[i] || 0);
+    return offset;
+  });
   return { ok: requiredMil <= input.availableMil + 1e-7, requiredMil, availableMil: input.availableMil,
-    remainingMil: input.availableMil - requiredMil, scope: 'Declared cross-section only; not a routability or escape proof.' };
+    remainingMil: input.availableMil - requiredMil, offsetsMil, scope: 'Declared cross-section only; not a routability or escape proof.' };
+}
+
+// Adding links turns a capacity estimate into an ordered, single-layer contract.
+// Directions are measured in the board frame; neither names nor pin numbers imply polarity.
+function resolveBundle(design, model, c) {
+  const i = c.axis === 'x' ? 0 : 1, cross = i ? 'x' : 'y', lo = c.bounds[c.axis + '1'], hi = c.bounds[c.axis + '2'];
+  const min = c.bounds[cross + '1'], max = c.bounds[cross + '2'];
+  const capacity = corridorCapacity({ ...c, availableMil: max - min });
+  need(Array.isArray(c.links) && c.links.length === c.demand.length && c.links.length >= 2 && c.links.length <= 8,
+    'a linked corridor needs 2..8 ordered links, one per demand');
+  const refs = new Set(), nets = c.demand.map(d => d.net);
+  const pairs = (design.expect?.pairs || []).filter(p => p.some(net => nets.includes(net)));
+  const pair = pairs.length > 0;
+  if (pair) {
+    need(nets.length === 2 && pairs.length === 1 && pairs[0].length === 2 && nets.every(net => pairs[0].includes(net)),
+      'a differential pair must occupy its own linked corridor');
+    const skew = pcbOf(design).review.pairMaxSkewMil;
+    need(Number.isFinite(skew) && skew >= 0 && c.demand[0].widthMil === c.demand[1].widthMil,
+      'a linked pair requires equal widths and explicit pairMaxSkewMil');
+  }
+  const lanes = c.links.map((link, n) => {
+    const a = endpoint(model, link.from), b = endpoint(model, link.to), d = c.demand[n];
+    need(a !== b && a.net === d.net && b.net === d.net && model.pads.filter(p => p.net === d.net).length === 2,
+      'corridor link must cover the two actual pads of ' + d.net);
+    need(sameLayer(a.layer, c.layer) && sameLayer(b.layer, c.layer), 'corridor layer cannot reach ' + d.net);
+    need(!/^(NC|DNC\d*|N\/C)$/i.test(d.net) && !design.powers?.[d.net] && !design.nets?.[d.net]?.power, 'signal lanes cannot carry power or NC');
+    refs.add(a.ref); refs.add(b.ref);
+    return { net: d.net, layer: c.layer, width: d.widthMil, clearance: Math.max(c.betweenClearanceMil, d.clearanceMil || 0),
+      wall: Math.max(c.wallClearanceMil, d.clearanceMil || 0), at: min + capacity.offsetsMil[n],
+      from: [a.x, a.y], to: [b.x, b.y] };
+  });
+  need(refs.size === c.endpointRefs.length && c.endpointRefs.every(ref => refs.has(ref)), 'endpointRefs must match the linked components');
+  const sign = lanes[0].from[i] <= lo ? 1 : -1;
+  for (const [n, lane] of lanes.entries()) {
+    need(sign === 1 ? lane.from[i] <= lo && lane.to[i] >= hi : lane.from[i] >= hi && lane.to[i] <= lo,
+      'the common corridor must lie between the two pad banks');
+    if (n) need(['from', 'to'].every(k => lane[k][1 - i] > lanes[n - 1][k][1 - i] + G.EPS),
+      'corridor links must follow increasing pad order on both banks');
+  }
+  return { lanes, pair, i, lo, hi, min, max, sign, capacity };
+}
+
+function reviewBundle(pcb, bundle, clearance, add, skipped) {
+  const { lanes, pair, i, lo, hi, min, max, sign } = bundle;
+  const copper = [];
+  for (const lane of lanes) {
+    const net = lane.net, tracks = (pcb.tracks || []).filter(t => t.net === net);
+    const via = (pcb.vias || []).some(v => v.net === net);
+    if (pcb.mode === 'placed-only' && !via && !tracks.length) {
+      skipped.push({ rule: 'R105', net, reason: `${net}: placement only; linked copper and spacing NOT_VERIFIED` });
+      continue;
+    }
+    const t = tracks[0], pts = t?.points;
+    const same = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) <= G.EPS;
+    const reverse = pts && same(pts[0], lane.to);
+    if (via || tracks.length !== 1 || t.layer !== lane.layer || t.width !== lane.width || pts.length > 129
+      || !same(pts[0], reverse ? lane.to : lane.from) || !same(pts.at(-1), reverse ? lane.from : lane.to)) {
+      add('R105', `${net} needs one continuous same-layer polyline at the declared width between its pad centers`, { net, missing: !via && !tracks.length });
+      continue;
+    }
+    const issue = pathIssue(t, clearance);
+    if (issue) add('R106', `${net}: ${issue}`, { net });
+    const segments = trackSegments(t), dir = reverse ? -sign : sign;
+    const invalid = pts.slice(1).some((p, n) => {
+      const q = pts[n], dx = p[i] - q[i], dy = p[1 - i] - q[1 - i];
+      if (dx * dir < -G.EPS) return true;
+      if (Math.max(p[i], q[i]) < lo || Math.min(p[i], q[i]) > hi) return false;
+      // Clip diagonal approaches before checking the full span, not just vertices inside it.
+      const values = dx ? [q, p].map(v => q[1 - i] + dy * (Math.max(lo, Math.min(hi, v[i])) - q[i]) / dx) : [p[1 - i], q[1 - i]];
+      return values.some(y => y < min + lane.wall + t.width / 2 - G.EPS || y > max - lane.wall - t.width / 2 + G.EPS
+        || (pair && Math.abs(y - lane.at) > G.EPS));
+    });
+    if (invalid) add('R106', `${net} violates corridor bounds, direction or paired lane spacing`, { net });
+    for (const prev of copper) {
+      const requiredMil = Math.max(lane.clearance, prev.lane.clearance);
+      let gapMil = Infinity;
+      for (const a of segments) for (const b of prev.segments) gapMil = Math.min(gapMil, segmentGap(a, b) - (a.width + b.width) / 2);
+      if (gapMil < requiredMil - G.EPS) {
+        add('R106', `${net} to ${prev.lane.net}: ${gapMil.toFixed(3)} mil gap, minimum ${requiredMil} mil`,
+          { net, other: prev.lane.net, gapMil, requiredMil });
+      }
+    }
+    copper.push({ lane, segments });
+  }
 }
 
 function reviewRelations(design, geometry, overrides) {
@@ -76,7 +170,7 @@ function reviewRelations(design, geometry, overrides) {
       need(model.copperLayers.includes(c.layer) && c.bounds.x1 >= 0 && c.bounds.y1 >= 0
         && c.bounds.x2 <= model.outline.x2 && c.bounds.y2 <= model.outline.y2, 'corridor layer or board bounds invalid');
       const width = c.axis === 'x' ? c.bounds.y2 - c.bounds.y1 : c.bounds.x2 - c.bounds.x1;
-      const rule = { ...DRC.DEFAULTS, ...ruleOptions(design, true).rules }, widths = ruleOptions(design, true).netWidths;
+      const { rules, netWidths: widths } = ruleOptions(design, true), rule = { ...DRC.DEFAULTS, ...rules };
       need(c.wallClearanceMil >= rule.clearance && c.betweenClearanceMil >= rule.clearance, 'corridor clearance cannot undercut current PCB rules');
       const capacity = corridorCapacity({ ...c, availableMil: width });
       need(c.demand.every(d => nets.has(d.net) && d.widthMil >= Math.max(rule.minTrack, widths[d.net] || 0)), 'unknown corridor net or width below current PCB rules');
@@ -87,14 +181,17 @@ function reviewRelations(design, geometry, overrides) {
       const blockers = model.footprints.filter(f => !excluded.includes(f.ref) && G.rectsOverlap(f.rect, c.bounds)
         && (f.layer === c.layer || model.pads.some(p => p.ref === f.ref && sameLayer(p.layer, c.layer))));
       const selectedNets = new Set(c.demand.map(d => d.net));
-      const corners = [[c.bounds.x1,c.bounds.y1],[c.bounds.x2,c.bounds.y1],[c.bounds.x2,c.bounds.y2],[c.bounds.x1,c.bounds.y2]];
-      const edges = corners.map((p,i)=>({x1:p[0],y1:p[1],x2:corners[(i+1)%4][0],y2:corners[(i+1)%4][1]}));
-      const copper = model.tracks.some(t => t.layer === c.layer && !selectedNets.has(t.net)
-        && (G.segIntersectsRect(t, c.bounds) || Math.min(...edges.map(e=>segmentGap(t,e))) < t.width / 2 + rule.clearance))
+      const copper = model.tracks.some(t => blocksCorridor(t, c, rule.clearance))
         || model.vias.some(v => !selectedNets.has(v.net) && v.x + v.width / 2 + rule.clearance >= c.bounds.x1
           && v.x - v.width / 2 - rule.clearance <= c.bounds.x2 && v.y + v.width / 2 + rule.clearance >= c.bounds.y1
           && v.y - v.width / 2 - rule.clearance <= c.bounds.y2);
       if (blockers.length || copper) add('R011', 'component envelopes or foreign copper block the declared routing corridor', { name: c.name, refs: blockers.map(f => f.ref), copper });
+      if (c.links !== undefined && capacity.ok) {
+        need(rule.clearance > 0, 'linked corridors require positive copper clearance');
+        need(typeof c.name === 'string' && c.name.trim() && declared.corridors.filter(other => other?.name === c.name).length === 1,
+          'a linked corridor needs a unique name');
+        reviewBundle(pcbOf(design), resolveBundle(design, model, c), rule.clearance, add, skipped);
+      }
     } catch (e) { add('R005', e.message); }
   }
   return { findings, skipped };
@@ -111,4 +208,4 @@ function routingOrder(design, geometry, declarations) {
   }).sort((a, b) => a.priority - b.priority || a.net.localeCompare(b.net));
   return { routes, unassigned: [...nets].filter(n => !seen.has(n)).sort(), scope: 'Explicit priority inventory; no class guessing from a net name.' };
 }
-module.exports = { corridorCapacity, reviewRelations, routingOrder };
+module.exports = { corridorCapacity, reviewRelations, routingOrder, blocksCorridor, resolveBundle };
