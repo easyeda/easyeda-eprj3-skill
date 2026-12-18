@@ -1,6 +1,6 @@
 # AI-authored schematic and PCB geometry
 
-The running AI agent makes all placement and routing decisions. The builder validates the declarations and writes them to the project; nothing runs a placement or routing engine. Circuit-only `intake` and recipe output must be completed by the AI before building.
+The running AI agent makes all placement and routing decisions. The builder validates the declarations and writes them to the project; it does not select candidates. Circuit-only `intake` and recipe output must be completed by the AI before building.
 
 ## 1. Inspect library geometry
 
@@ -37,6 +37,7 @@ reported together):
 | `pcb.place` | Every physical footprint gets `[x,y,angle]` in mil/degrees. Multi-unit components use one base designator. The declarative writer places footprints on the top side; use explicit editor edits for bottom-side placement. |
 | `pcb.tracks` | `{net, layer, width, points:[[x,y],...]}` per continuous same-layer path, in mil. Use layer 1 for top and 2 for bottom. Explicitly land each route on its pads and split paths at intentional junctions. **Alternative routing (post-build)**: `node scripts/eda.js route --dir <p>` runs the client's auto-router; or author a routing script (read pads via `pcb_PrimitivePad.getAll`, draw via `pcb_PrimitiveLine.create`/`pcb_PrimitiveVia.create`) and execute it with `node scripts/eda.js run --dir <p> --file route.js --pcb --save` — see [cli.md](cli.md#routing-paths). Client-routed copper is not in `design.json` (a `--force` rebuild loses it) and must pass the same local routed-DRC check. |
 | `pcb.vias` | Optional `{net, at:[x,y], diameter, drill}` through vias, in mil. Change copper layers only through a via or plated through-hole connection. |
+| `pcb.review` | Optional [placement and routing declarations](layout-review.md). Compare placements or test a signal corridor against the resolved pads before committing to coordinates. The builder checks the authored result before replacing output. |
 | `pcb.mode` | Defaults to `routed`; DRC checks copper connectivity even when `tracks` is empty — but the key itself is REQUIRED in routed mode (an explicit `[]` means "no copper written yet"). Only use `placed-only` for an agreed placement-only draft, with no tracks/vias. Use `pcb:false` for schematic-only output. |
 
 Keep intentionally unused pins (`NC`/`DNC`) out of geometry. With system-library builds the client attempts to add NC markers; standalone checks can take `--design` to know which pins are intentionally open. Declare inspection rules under `pcb.rules` — **accepted keys, verbatim**: `clearance` (D001/D003 spacing, default 10), `trackWidth` (D002 min width, 8), `edgeClearance` (D003, 12), `minDrill` (D009, 12), `minRing` (D010, 4), `minAngle` (D012, 45). The DRC-internal names `minTrack`/`edge` are not accepted. Net-specific width floors go under `nets`. The writer does not generate or verify plane fill; use the client on an explicitly planned region and verify connectivity and clearances there. Do not claim a successful unverified plane connection.

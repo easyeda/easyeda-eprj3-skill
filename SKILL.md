@@ -10,9 +10,9 @@ description: Create, edit, and verify EasyEDA Pro / 嘉立创EDA专业版 .eprj3
 ## 工作流程
 
 1. 确认功能、电源、接口、器件、机械边界、锁定位置、制造约束、层数及交付范围。仅有功能需求时先用 `intake.js check` / `resolve`；生成的是电路定义，不是可直接构建的布局。已有项目默认保留未授权变更的部件、板框和布线；局部编辑优先用明确的记录操作，不要用重建清空整板铜线。
-2. 用 `build.js --geometry` 查看实际符号引脚、封装焊盘及所属网络，再编写布局。系统库器件可通过 EasyEDA 客户端解析并实例化；客户端只按给定坐标操作，不参与布局或布线决策。
+2. 用 `build.js --geometry` 查看实际符号引脚、封装焊盘及所属网络，再编写布局。器件、封装或网表变更后重新解析。按实际用途列出插拔、按压、观察、感测和安装空间；未知开口方向先核实机械图，不从位号、1 脚或公共电源网猜测。
 3. **作为资深电子工程师完成原理图。** 按功能和信号流分块，电源与地的方向一致；按真实脚位、极性及参考电路，优先安排去耦、时钟、反馈、保护器件和连接器。用 `--geometry` 的 `sheetAt` 抄引脚绝对坐标，导线端点必须落在引脚上；跨页网络每页都要有端口（同名导线不会跨页）。近端连接用明确的正交折线；跨块/跨页使用同名端口与清晰的短线。分支显式共用端点；避免不同网络触碰、导线穿过符号、遮挡文字和漏连引脚。逐脚对照设计网表；NC 不得连线。只在已声明有对应设计要求时标注明确的电气约束。
-4. **作为资深 PCB Layout 工程师完成 PCB。** 先固定结构件、连接器、禁布和锁定位置，再按电源、模拟、数字和高频分区。布置去耦回路、关键回流路径及互扰隔离。先处理时钟、差分、敏感模拟和大电流网络，再完成普通信号。布线三选一：逐段指定铜层/宽度/路径/过孔写入 `pcb.tracks`（首选）；`eda.js route` 调客户端自动布线；或编写布线脚本经 `eda.js run` 在客户端执行（读 `pcb_PrimitivePad.getAll` 等取得焊盘/网络详情，`pcb_PrimitiveLine/Via.create` 画铜）。遵守用户给定的板框和制造能力，不擅自改板尺寸、层数、阻抗或安全距离。必须先核实叠层才能承诺阻抗；铺铜区域由 AI 规划，客户端仅执行明确区域的填充及验证。检查焊盘/层切换、回流连续性、过孔、板边、间距及可制造性。
+4. **先布局再试走。** 固定结构、接口、禁布和锁定位置，按电源、模拟、数字和高频分区。用真实焊盘检查去耦、时钟、保护器件和串联件两端。多根信号挤在一起时，比较主件姿态、焊盘顺序和扇出空间，再确定行距和重复模块的位置。用下方候选工具检查，或直接手写几何。先处理时钟、差分、敏感模拟和大电流网络，预留回流路径，再走普通信号。若端点反序、通道不足或绕行过多，先复查布局，不擅自交换引脚、改板框、换层或降低规则。铺铜由 AI 规划，客户端填充并验证；核实叠层后再评估阻抗。
 5. `build.js --plan` 预检，`build.js --report` 产出工程及检查结果。按 ERC、版面检查、原理图/PCB 网表比对、设计意图、DRC 的反馈修改自己编写的几何，再重验。若仍有飞线，报告其网络和阻塞原因，不能用 `--allow-drc` 或 `placed-only` 伪装完成。系统库模式的 `--plan` 不实际导入客户端，最终构建后再做完整检查。
 6. 在 EasyEDA Pro 复核原理图和 PCB（客户端网表、DRC、截图；需要时进一步核验铺铜、叠层、SI/PI 和制造资料）。未执行的检查如实标明；本地检查通过不等于可投产。除非用户只要原理图或明确只要布局，否则交付完整布线。
 
@@ -47,20 +47,23 @@ node scripts/report.js --dir <project> --design design.json --report build.json
 - 客户端库、网表、截图、铺铜：[docs/cli.md](docs/cli.md)
 - 保留已有工程时的增量操作：[docs/workflow.md](docs/workflow.md)
 
-## 声明的布局与布线候选
+## 布局和布线候选
 
-`A.pcbTools(geometry)` 提供可选的只读算法辅助。它复用 `build.js --geometry` 的焊盘、网络、板框和层信息，输出候选、排序、关系问题与安全顺序，不应用坐标，也不创建铜。
+有完整初始 `pcb.place` 后，用当前设计和同版 `--geometry` 输出做只读比较。生成器里用 `A.pcbTools(geometry)`；已有 JSON 设计用下面的入口。示例假定 `R1.2` 与 `D1.1` 同网且尚无铜，参数仅作示例。
 
 ```js
-const A = require('./scripts/lib/authoring').createAuthoring();
-const tools = A.pcbTools(geometry);
+const { readDesign } = require('./scripts/lib/design');
+const { pcbTools } = require('./scripts/lib/authoring');
+const tools = pcbTools(readDesign('design.json'), geometry);
+const before = tools.review();
 const result = tools.placement({
-  kind: 'near', ref: 'C1', pad: '1', anchor: 'U1.5',
-  gridMil: 10, radiusMil: 100, angles: [0, 90, 180, 270],
-  reason: 'Keep the declared decoupling pad near the actual supply pad'
+  kind: 'near', ref: 'R1', pad: '2', anchor: 'D1.1',
+  gridMil: 50, radiusMil: 100, angles: [0, 90, 180, 270],
+  reason: 'Compare resistor orientations at the LED anode'
 });
 ```
 
-候选由作者显式给定 `near`、`row`、`chain` 或 `module` 条件和搜索范围。`tools.compare()` 检查作者提供的姿态，返回共享 DRC、几何指纹、显式服务距离、交叉提示和逐件安全顺序。`pcb.review` 可声明 `serviceLinks`、两端件串联朝向、总线焊盘顺序和矩形通道容量；容量必须明确给出网络、线宽、间距、层和端点。`tools.route()` 仅对单个未布双端信号网生成受限单层路径候选，`tools.meander()` 只在作者指定的矩形通道内尝试单端长度补偿。它们不是整板布线器，也不求解差分、多端或换层。
+- 单件用 `near`，等节距用 `row`，等外廓间隙用 `chain`，重复组用 `module`。用 `tools.compare()` 将自定方案与当前姿态一起比较；关键通道可加 `probeBundle: {corridor: 'bank'}` 逐个试走。先看硬约束，再看交叉、折角和服务距离。对齐不能牺牲去耦和出线空间。
+- 单条未布双端信号用 `tools.route()`，单端补长用 `tools.meander()`。成组走线在 `pcb.review.corridors` 绑定焊盘后用 `tools.bundle()`；真实差分对另声明 `expect.pairs` 和 `pairMaxSkewMil`，不要拆成单线独立补长。详见[声明、候选与失败处理](docs/layout-review.md)。
 
-选定候选后，作者仍须把显式几何写入 `design.json`，交给原来的 `build.js`、本地 DRC 和客户端流程复核。路径候选逐项对照当前全部基线 DRC 错误，只拒绝新增错误及所选网络残留；基线错误完整返回，不能被当作已经消除。算法复用上游 DRC，但几何模型仍是受支持的矩形板框、顶层贴装和可表示焊盘上的保守近似；不支持旧铜返工、复杂板框、底层镜像、铺铜、换层或未声明规则，已有铜只作为候选检查中的障碍，不能被修改或豁免。候选通过不等于原生 DRC、阻抗、回流或制造验收。专项回归运行 `node test/pcb-tools.js`，完整回归运行 `npm test`。
+工具不写板。逐组选择并写回明确的 `pcb.place` 或 `pcb.tracks` 后，以更新后的设计重新计算下一组，不能拼接基于同一旧状态的独立结果。检查 `rejected`、`baselineFindings`、候选的 `remainingErrors` 和 `warnings`。只支持矩形板框、顶层器件及可表示的焊盘；不能评估客户端独有的铜、底层镜像、铺铜或旧铜返工。候选通过不代表整板连通、差分电气性能、原生 DRC 或制造合格。
