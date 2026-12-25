@@ -37,8 +37,8 @@ const SCHEMA = [
   { name: 'set', desc: 'parameter overrides, comma separated: k=v,k=v' },
   { name: 'net', desc: 'net renames, comma separated: OLD=NEW,OLD=NEW' },
   { name: 'suffix', desc: 'suffix for colliding part ids (default _2)' },
-  { name: 'device', desc: 'typed recipes: bind this IC entry instead of the auto-selected one' },
-  { name: 'class', desc: 'devices: filter by device class (e.g. regulator.ldo)' },
+  { name: 'device', desc: 'legacy preference only; 2.x recipes must specify an explicit IC' },
+  { name: 'class', desc: 'legacy devices filter; 2.x has no local class catalog' },
   { name: 'json', desc: 'machine-readable output', hasValue: false }
 ];
 
@@ -96,7 +96,7 @@ function cmdShow(opts) {
   }
   const s = summarize(opts.recipe, expanded);
   console.log(`${s.name} — ${s.title}`);
-  console.log(`  board: ${s.board ? `${s.board.width}×${s.board.height} mil` : 'default'}`);
+  console.log(`  board: ${s.board?.width && s.board?.height ? `${s.board.width}×${s.board.height} mil` : 'set board.width and board.height (mil) before PCB build'}`);
   console.log(`  blocks: ${s.blocks.join(' | ') || '(none)'}`);
   console.log(`  parts: ${s.parts.join(', ')}`);
   console.log(`  nets: ${s.nets.join(', ')}`);

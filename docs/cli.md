@@ -45,7 +45,7 @@ All commands print one JSON envelope (`{ ok, value, error }`).
 | `node scripts/eda.js screenshot --dir <project> --out <dir> [--doc sch\|pcb] [--page N]` | write PNGs of every schematic page, or the PCB canvas | `sch_ManufactureData.getPngFile`, `dmt_EditorControl.getCurrentRenderedAreaImage` |
 | `node scripts/eda.js pour --dir <project> --net GND --outline x1,y1,x2,y2 --layers 1,2` | create copper pour borders **and rebuild their fill**; `--outline` is in PCB data units (mil; the board rectangle is the board-outline path in the `.epcb2`) | `pcb_PrimitivePour.create` + `rebuildCopperRegion` |
 | `node scripts/eda.js route --dir <project> [--no-save]` | run the client's **auto-router** on the PCB (`pcb_Document.autoRouting`) and save | `pcb_Document.autoRouting` |
-| `node scripts/eda.js run --dir <project> --file <script.js> [--args '{"json"}'] [--pcb] [--save]` | execute an **AI-authored script** inside the headless client session (routing, bespoke placement, bulk edits). The file is the body of an async function: top-level `await` works, `return` sets the JSON result, `__CLI__.args` holds `--args`, `eda` is the API root, `waitReady`/`pagesOf`/`pcbsOf` helpers are pre-defined; `--pcb` opens the PCB document first, `--save` saves PCB + schematic afterwards | everything (`pcb_PrimitiveLine.create`, `pcb_PrimitiveVia.create`, `pcb_PrimitivePad.getAll`, …) |
+| `node scripts/eda.js run --dir <project> --file <script.js> [--args '{"width":10}'] [--pcb] [--save]` | execute an **AI-authored script** inside the headless client session (routing, bespoke placement, bulk edits). The file is the body of an async function: top-level `await` works, `return` sets the JSON result, `__args` holds the parsed `--args` JSON (default `{}`), `eda` is the API root, `waitReady`/`pagesOf`/`pcbsOf` helpers are pre-defined; `--pcb` opens the PCB document first, `--save` saves PCB + schematic afterwards | everything (`pcb_PrimitiveLine.create`, `pcb_PrimitiveVia.create`, `pcb_PrimitivePad.getAll`, …) |
 
 `--keep` keeps the session open (debugging); by default every command closes
 and destroys its headless session so batch runs do not leak editor windows.
@@ -166,7 +166,7 @@ Client-side limitations (4.1.94):
 ## Routing paths
 
 Three ways to put copper on the board — all of them end in the same local
-re-check (`node scripts/drc.js --dir <p>` in routed mode, `netcheck.js`):
+re-check (`node scripts/drc.js --dir <p> --routed`, `netcheck.js`):
 
 1. **Authored tracks (declarative).** `pcb.tracks` / `pcb.vias` in
    `design.json` — the build writes them as records. Deterministic and
@@ -187,22 +187,28 @@ re-check (`node scripts/drc.js --dir <p>` in routed mode, `netcheck.js`):
    ```
 
    ```js
-   // route.js — body of an async function; this example chains the two pads
-   // of one footprint on layer 1 with an orthogonal two-segment route
-   const width = __args.width || 10;
-   const pads = await eda.pcb_PrimitivePad.getAll(1, "NET");
-   pads.sort((p, q) => p.getState_X() - q.getState_X());
+   // route.js: illustrative orthogonal path for two pads on a clear layer.
+   const { layer = 1, width = 10 } = __args;
+   const pads = await eda.pcb_PrimitivePad.getAll(layer, "NET");
+   if (pads.length !== 2) throw new Error("Expected two pads on NET");
    const [a, b] = pads;
    const midX = (a.getState_X() + b.getState_X()) / 2;
-   await eda.pcb_PrimitiveLine.create("NET", 1, a.getState_X(), a.getState_Y(), midX, a.getState_Y(), width);
-   await eda.pcb_PrimitiveLine.create("NET", 1, midX, a.getState_Y(), midX, b.getState_Y(), width);
-   await eda.pcb_PrimitiveLine.create("NET", 1, midX, b.getState_Y(), b.getState_X(), b.getState_Y(), width);
-   return { routed: 3, pads: [a.getState_PadNumber(), b.getState_PadNumber()] };
+   const points = [[a.getState_X(), a.getState_Y()], [midX, a.getState_Y()],
+                   [midX, b.getState_Y()], [b.getState_X(), b.getState_Y()]];
+   let created = 0;
+   for (let i = 1; i < points.length; i++) {
+     const [x, y] = points[i - 1], [u, v] = points[i];
+     if (x === u && y === v) continue;
+     const line = await eda.pcb_PrimitiveLine.create("NET", layer, x, y, u, v, width);
+     if (!line) throw new Error("Line creation failed");
+     created++;
+   }
+   return { created, pads: [a.getState_PadNumber(), b.getState_PadNumber()] };
    ```
 
-After any of the three, the local DRC runs in routed mode and judges the
-copper that is actually on the board (D001 spacing, D004 connectivity, …);
-findings loop back the same way authored-track findings do.
+After `eda.js route` or `eda.js run`, save and run the local checks explicitly.
+Neither command runs the local DRC for you. Check actual copper for D001
+spacing, D004 connectivity and other findings before accepting the result.
 
 ## Version check
 

@@ -261,7 +261,7 @@ standalone (exit 1 on any mismatch). It diffs both netlists pin by pin:
 | `PAD_NO_NET` | PCB pad without a net | map every pad in `parts[].pins` |
 | `PIN_FLOATING` | schematic pin connects to nothing | map it (or `"NC"`) |
 
-## Netlist audit — `netlist.js --audit` (independent review)
+## Netlist audit — `netlist.js --audit <out.json>` (independent review)
 
 `netcheck.js` compares the schematic with the PCB — both produced by this
 skill, so a mistake present on both sides matches perfectly. The audit closes
@@ -274,13 +274,16 @@ that hole by handing a reviewer **two independent views** of the same design:
 node scripts/netlist.js --dir <p> --design design.json --audit <out.json>
 ```
 
-It writes a self-contained package (`schema: eprj3-netlist-audit/1`) holding
+Replace `<p>` with the project directory and `<out.json>` with an output
+path such as `review/audit.json`. The self-contained package
+(`schema: eprj3-netlist-audit/1`) holds
 both views, `mechanical` (the tool's diff, the netcheck verdict and advisory
-`suspicions`), the `rubric` to run and the required `verdictSchema`. It always
-exits 0 — it reports, it does not judge. A fresh sub-agent with no inherited
+`suspicions`), the `rubric` to run and the required `verdictSchema`. Exit 0
+means the package was written, not that `mechanical.ok` is true. Invalid
+arguments or file errors can fail the command. A fresh reviewer with no inherited
 context runs the rubric and returns `{ok, summary, findings[]}`; the loop is
 invoked from the AI workflow (`node scripts/netlist.js --dir <project>
---design design.json --audit`, SKILL.md step 5).
+--design design.json --audit <out.json>`, SKILL.md step 5).
 
 `mechanical.ok` is true only when spec and built agree net by net, no pin sits
 on two nets, no declared pin has vanished from the symbol, NC declarations are
@@ -302,21 +305,21 @@ without `expect`/`polarity` skips the gate entirely.
 | `I003` | error | 8 | `expect.pairs`: a declared pair is unused or has unbalanced pin counts |
 | `I004` | error | 8 | `expect.valueRange`: a part's value is outside its declared range (unparseable values warn) |
 | `I005` | error | 10 | `expect.divider`: top/bottom resistors are mis-wired, or the actual ratio (from parsed values) is outside `ratio ± tol` |
-| `I006` | warn | 2 | a declared pair is remembered for the handoff — routing it as a differential pair is a client task (this skill never routes) |
+| `I006` | warn | 2 | verify full-path coupling, skew and impedance in the client, even after a [linked corridor review](layout-review.md) |
 
 Values parse in engineering notation: `10k` `330R` `100nF` `4.7uF` `1MΩ`.
 
 ## Using the scores as a regression signal
 
 ```bash
-node scripts/eval.js                 # every recipe + example, builds and gates each
+node scripts/eval.js                 # build and score every design in test/fixtures/
 node scripts/eval.js --case blink    # one case
 node scripts/eval.js --design my.json  # measure a new design with the same yardstick
 node scripts/eval.js --diff          # compare against the previous run in history
 node scripts/eval.js --json          # machine-readable
 ```
 
-Each run appends a summary to `eval/history.jsonl` (version, per-case lint/drc
+Unless `--no-history` is set, a benchmark run appends a summary to `eval/history.jsonl` (version, per-case lint/drc
 scores, pass/fail, build seconds). That file is the answer to "did this
 iteration make things better or worse" — compare runs instead of trusting a
 memory of the previous output.

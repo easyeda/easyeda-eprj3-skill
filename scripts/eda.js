@@ -17,11 +17,11 @@
  *   node scripts/eda.js screenshot --dir <project> --out <dir> [--doc sch|pcb] [--page 1]
  *   node scripts/eda.js pour --dir <project> --net GND --outline x1,y1,x2,y2 (PCB data units, mil) [--layers 1,2] [--no-save]
  *   node scripts/eda.js route --dir <project> [--no-save]          — client auto-routing (pcb_Document.autoRouting)
- *   node scripts/eda.js run --dir <project> --file <script.js> [--args '{"json"}'] [--pcb] [--save]
+ *   node scripts/eda.js run --dir <project> --file <script.js> [--args '{"width":10}'] [--pcb] [--save]
  *     — execute an AI-authored script inside the client session (routing,
  *       bespoke placement, bulk edits). The file is the body of an async
  *       function: top-level `await` works, `return` sets the result,
- *       `__CLI__.args` holds --args JSON, `eda` is the API root, and the
+ *       `__args` holds parsed --args JSON (default {}), `eda` is the API root, and the
  *       READY_HELPER helpers (waitReady/pagesOf/pcbsOf) are pre-defined.
  *       --pcb opens the first PCB document first; --save saves PCB+schematic
  *       after the script.
@@ -408,18 +408,19 @@ return out;
 /** Execute an AI-authored script inside the client session — the escape hatch
  *  for routing/placement/bulk-edit logic the declarative contract does not
  *  cover. The file is the body of an async function: top-level `await` works,
- *  `return` sets the JSON result, `__CLI__.args` carries --args, and the
+ *  `return` sets the JSON result, `__args` carries parsed --args JSON, and the
  *  READY_HELPER helpers plus `eda` (the API root) are in scope. */
 function cmdRun(args) {
+  let parsedArgs = {};
+  if (args.args !== undefined) {
+    if (args.args === true) throw new Error('--args requires a JSON value');
+    try { parsedArgs = JSON.parse(args.args); } catch (e) { throw new Error(`--args must be JSON: ${e.message}`); }
+  }
   withProject(args, (info, session) => {
     if (!args.file) throw new Error('--file <script.js> is required');
     const file = path.resolve(args.file);
     if (!fs.existsSync(file)) throw new Error(`script not found: ${file}`);
     const userCode = fs.readFileSync(file, 'utf8');
-    let parsedArgs = {};
-    if (args.args) {
-      try { parsedArgs = JSON.parse(args.args); } catch (e) { throw new Error(`--args must be JSON: ${e.message}`); }
-    }
     const prelude = `${READY_HELPER}
 const __args = ${JSON.stringify(parsedArgs)};
 `;

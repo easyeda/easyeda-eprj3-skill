@@ -14,12 +14,12 @@
  *       "Netlist audit" step in SKILL.md. `--gen board.gen.js` works the same
  *       way for designs authored as a generator (no design.json to read).
  *
- * Exit code 0 always (it reports, it does not judge).
+ * Audit findings do not set the exit code. Invalid arguments and I/O errors do.
  */
 const fs = require('fs');
 const path = require('path');
 const N = require('./lib/netlist');
-const { parseArgs, printHelp } = require('./lib/utils');
+const { parseArgs, printHelp, die } = require('./lib/utils');
 
 const SCHEMA = [
   { name: 'dir', desc: 'project directory', required: true },
@@ -47,6 +47,14 @@ function main() {
   if (!argv.length || argv[0] === '-h' || argv[0] === '--help') {
     printHelp('netlist.js [options]', SCHEMA);
     return;
+  }
+  // A bare --audit must never consume the next flag as a filename.
+  for (const [i, arg] of argv.entries()) {
+    if (arg !== '--audit' && !arg.startsWith('--audit=')) continue;
+    const file = arg === '--audit' ? argv[i + 1] : arg.slice('--audit='.length);
+    if (!file?.trim() || (arg === '--audit' && file.startsWith('--'))) {
+      die('Missing value for --audit: provide an output path, e.g. --audit audit.json');
+    }
   }
   const { opts } = parseArgs(argv, SCHEMA);
   const design = loadDesign(opts);

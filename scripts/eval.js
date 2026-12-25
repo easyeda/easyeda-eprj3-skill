@@ -3,7 +3,7 @@
 /**
  * eval.js — the regression + quality benchmark.
  *
- * Every design under `recipe/` and `examples/designs/` is built from scratch
+ * Every complete design under `test/fixtures/` is built from scratch
  * into a temp directory and scored on the gates this skill promises:
  *
  *   format   validate.js  (0 errors)
@@ -112,7 +112,7 @@ function main() {
   const argv = process.argv.slice(2);
   if (argv[0] === '-h' || argv[0] === '--help') {
     printHelp('eval.js [options]', SCHEMA,
-      'Builds every design under recipe/ and examples/designs/ and scores all four gates. No arguments = run everything. --diff alone compares the last two history entries.');
+      'Builds and scores designs under test/fixtures/. No arguments = run everything. --diff alone compares the last two history entries.');
     return;
   }
   const { opts } = parseArgs(argv, SCHEMA);

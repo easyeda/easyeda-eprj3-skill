@@ -269,8 +269,13 @@ function buildProjectReport(design, all, netcheck, build) {
   lines.push('');
   lines.push('## 工程概述');
   lines.push('');
-  const sz = (build && build.pcb && build.pcb.board) || design.board;
-  const board = `${sz.width} × ${sz.height} mil（AI 显式给定${design.boardDeclared ? '' : '——design 未声明 board，构建按默认填充'}）`;
+  const schematicOnly = build?.pcb?.board === null || (!build?.pcb && (design.skipPcb || !all.pcb?.length));
+  const sz = build?.pcb?.board ?? (design.boardDeclared ? design.board : null);
+  let board = '未提供板框尺寸';
+  if (schematicOnly) board = '不适用（仅原理图）';
+  else if (Number.isFinite(sz?.width) && sz.width > 0 && Number.isFinite(sz.height) && sz.height > 0) {
+    board = `${sz.width} × ${sz.height} mil（${build?.pcb?.board ? '构建报告' : '设计声明'}）`;
+  }
   lines.push('| 项 | 值 |');
   lines.push('| --- | --- |');
   lines.push(`| 工程名 | ${design.name} |`);
@@ -303,7 +308,7 @@ function buildProjectReport(design, all, netcheck, build) {
     ...(downRails.length ? [`${downRails.join(' / ')} 为公共地`] : [])
   ];
   lines.push(`**电源**：${powerSent.join('；')}。`
-    + `${inWidth ? `电源线宽按 ${inWidth} mil 注记（交接给客户端铺铜；本 skill 不布线）。` : '本 skill 只做布局，铜皮在客户端完成。'}`);
+    + (inWidth && !schematicOnly ? `电源线宽声明为 ${inWidth} mil，载流能力需另行复核。` : ''));
   lines.push('');
   if (blocks.length) {
     lines.push('**功能模块**：');
@@ -353,13 +358,9 @@ function buildProjectReport(design, all, netcheck, build) {
   if (keys.length) feats.push(`- **按键输入**：${keys.map((p) => p.id).join('、')}`);
   const mcu = meta.mcu || (parts.find((p) => /STM32|ESP32|CH340|NRF|RP2040|ATSAMD|GD32|ATmega/i.test(deviceName(p))) || {}).ic;
   if (mcu) feats.push(`- **主控**：${mcu}`);
-  feats.push(`- **板级**：${meta.layers || 2} 层；封装 ${meta.package || '按器件库'}；板框 ${board}；${parts.length} 个器件 / ${nets.length} 个网络。`);
-  if (hasBuild) {
-    const gateErrs = ((build.validate && build.validate.errors) || []).length
-      + ((build.erc && build.erc.errors) || []).length
-      + ((build.intent && build.intent.errors) || []).length
-      + ((build.lint && build.lint.errors) || 0) + ((build.drc && build.drc.errors) || 0);
-    feats.push(`- **验证**：${gateErrs === 0 ? '五道门禁全部通过' : `${gateErrs} 项门禁错误（见“验证结果”）`}。`);
+  if (!schematicOnly) {
+    const layers = design.board?.layers ?? meta.layers;
+    feats.push(`- **板级**：${layers ? `${layers} 层；` : ''}封装 ${meta.package || '按器件库'}；板框 ${board}；${parts.length} 个器件 / ${nets.length} 个网络。`);
   }
   lines.push(feats.join('\n'));
   lines.push('');
@@ -429,13 +430,16 @@ function buildProjectReport(design, all, netcheck, build) {
     const drc = build.drc || {};
     lines.push('| 门禁 | 结果 |');
     lines.push('| --- | --- |');
-    lines.push(`| format | ${(v.errors || []).length === 0 ? '通过' : `${v.errors.length} 错误`} |`);
-    lines.push(`| ERC | ${(erc.errors || []).length === 0 ? '通过' : `${erc.errors.length} 错误`}（${(erc.warnings || []).length} 警告） |`);
-    lines.push(`| intent | ${(intent.errors || []).length === 0 ? '通过' : `${intent.errors.length} 错误`} |`);
-    lines.push(`| lint | ${lint.score ?? '—'}/100 |`);
-    lines.push(`| DRC | ${drc.score ?? '—'}/100（${drc.mode === 'placed-only' ? '仅布局' : '含铜'}） |`);
-    const nc = build.netcheck || netcheck;
-    lines.push(`| netcheck | ${nc ? (nc.match ? '通过' : '失配') : '未运行'} |`);
+    const verdict = check => !Array.isArray(check.errors) ? '未运行'
+      : check.errors.length ? `${check.errors.length} 错误` : '通过';
+    lines.push(`| format | ${verdict(v)} |`);
+    lines.push(`| ERC | ${verdict(erc)}${erc.warnings ? `（${erc.warnings.length} 警告）` : ''} |`);
+    lines.push(`| intent | ${verdict(intent)} |`);
+    lines.push(`| lint | ${lint.score == null ? '未运行' : `${lint.score}/100`} |`);
+    const nc = schematicOnly ? null : build.netcheck || netcheck;
+    const drcResult = drc.score == null ? '未运行' : `${drc.score}/100（${drc.mode === 'placed-only' ? '仅布局' : '含铜'}）`;
+    lines.push(`| DRC | ${schematicOnly ? '不适用' : drcResult} |`);
+    lines.push(`| netcheck | ${schematicOnly ? '不适用' : nc ? (nc.match ? '通过' : '失配') : '未运行'} |`);
     if (build && build.schDrc && build.schDrc.counts) {
       const c = build.schDrc.counts;
       lines.push(`| 原理图 DRC（客户端） | ${c.fatalError || 0} fatal / ${c.error || 0} error / ${c.warn || 0} warn |`);
@@ -466,7 +470,7 @@ function buildProjectReport(design, all, netcheck, build) {
   lines.push('## 遗留问题');
   lines.push('');
   const warns = hasBuild ? ((build.erc && build.erc.warnings) || []) : [];
-  const known = ['铺铜填充、叠层参数、信号完整性和制造文件仍需在客户端复核。'];
+  const known = [schematicOnly ? '仅生成原理图，未进行 PCB 验证。' : '铺铜填充、叠层参数、信号完整性和制造文件仍需在客户端复核。'];
   if (build?.pcb?.mode === 'placed-only') known.push(`PCB 仅布局：${build.pcb.rats} 个多焊盘网络尚未布线。`);
   if (build?.pcb?.mode === 'routed') known.push(`PCB 写入 ${build.pcb.tracks} 段 AI 走线和 ${build.pcb.vias} 个过孔；DRC 报告 ${build.pcb.rats} 个未连通网络。`);
   for (const k of known) lines.push(`- ${k}`);

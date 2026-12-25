@@ -11,7 +11,7 @@
  *   mechanical the tool's own diff between the two (evidence, not authority —
  *              the reviewer must recompute it from spec and built)
  *
- * `scripts/netlist.js --design <d> --audit <out>` writes this package;
+ * `node scripts/netlist.js --dir <project> --design <d> --audit <out.json>` writes this package;
  * SKILL.md hands the file to a fresh sub-agent, which returns the verdict
  * schema at the bottom of the package. The package never contains coordinates
  * or UUIDs: the reviewer needs connectivity, not geometry.
