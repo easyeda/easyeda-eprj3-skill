@@ -31,13 +31,15 @@ description: Create, edit, and verify EasyEDA Pro / 嘉立创EDA专业版 .eprj3
 
 **已知限制**（写进交付说明，不要隐瞒）：`pcb.place` 只能摆顶层（底层贴装需在客户端翻转）；`pcb.tracks` 只支持正交/折线，无圆弧与泪滴；D012 只拦 <45°（60°/75° 合法）；底面器件的焊盘坐标未做镜像换算——有底层件的板以客户端 DRC 为准；铺铜由 AI 规划区域、客户端填充并验证。
 
-**布线路径**（三选一，写出的铜都过同一本地 DRC 复核）：① `pcb.tracks`/`pcb.vias` 显式声明（首选，可复现、可评审）；② `node scripts/eda.js route --dir <p>` 客户端自动布线；③ 自己编写布线脚本经 `node scripts/eda.js run --dir <p> --file route.js --pcb --save` 在客户端执行（`pcb_PrimitivePad.getAll` 读焊盘详情，`pcb_PrimitiveLine.create`/`pcb_PrimitiveVia.create` 画铜，`__CLI__.args` 传参）——注意 ②③ 写出的铜不在 `design.json` 里，`--force` 重建会丢失，交付前先跑 `drc.js`（routed 模式）确认连通与间距。
+**布线路径**（三选一，写出的铜都过同一本地 DRC 复核）：① `pcb.tracks`/`pcb.vias` 显式声明（首选，可复现、可评审）；② `node scripts/eda.js route --dir <p>` 客户端自动布线；③ 自己编写布线脚本经 `node scripts/eda.js run --dir <p> --file route.js --pcb --save` 在客户端执行（`pcb_PrimitivePad.getAll` 读焊盘详情，`pcb_PrimitiveLine.create`/`pcb_PrimitiveVia.create` 画铜，脚本内用 `__args` 读取 `--args` 传入的 JSON，默认 `{}`）。注意 ②③ 写出的铜不在 `design.json` 里，`--force` 重建会丢失，交付前先跑 `drc.js`（routed 模式）确认连通与间距。
+
+生成 PCB 前必须在 `design.json` 中填写 `board.width` 和 `board.height`（正数，单位 mil）。下方的 `<project>` 和 `<out.json>` 分别替换为工程目录和审计文件路径，例如 `./demo` 和 `./audit.json`，不要输入尖括号。
 
 ```bash
 node scripts/build.js --design design.json --dir <project> --geometry
 node scripts/build.js --design design.json --dir <project> --plan
 node scripts/build.js --design design.json --dir <project> --report build.json
-node scripts/netlist.js --dir <project> --design design.json --audit
+node scripts/netlist.js --dir <project> --design design.json --audit <out.json>
 node scripts/report.js --dir <project> --design design.json --report build.json
 ```
 

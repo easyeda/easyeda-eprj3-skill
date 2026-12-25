@@ -61,7 +61,7 @@ function readDesign(file) {
 /**
  * Load a normalized design from a design.json or from a generator module
  * (`--gen <file>` exporting `(A) => design`, see lib/authoring.js).
- * Shared by `netlist.js --audit` and `make-board.js` so the audit compares the
+ * Shared by `netlist.js --audit <out.json>` and `make-board.js` so the audit compares the
  * SAME design the build used — for a 50-part board written as a generator there
  * is no design.json to read.
  */

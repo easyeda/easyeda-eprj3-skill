@@ -57,7 +57,7 @@ easyeda-eprj3-skill/
 | `node scripts/erc.js` | 电气规则检查（E001–E007） |
 | `node scripts/intent.js` | 设计意图门禁（极性/去耦/分压比，I001–I006） |
 | `node scripts/lint-layout.js` | 原理图布局审查（L001–L010） |
-| `node scripts/drc.js` | 铜皮审查（D001–D012，含 DFM；本 skill 自建的板恒为 placed-only，自动跳过 D004/D006，`--placed-only`/`--routed` 可强制；导入/客户端返存的板仍完整判铜） |
+| `node scripts/drc.js` | PCB 检查（D001–D014，含 DFM）。独立运行默认按铜线判断模式；完整布线复核用 `--routed`，仅布局草稿用 `--placed-only`（跳过 D004/D006）。 |
 | `node scripts/netlist.js` | 网表：`--json`/`--pcb` 查看实际连通；`--design`/`--gen` + `--audit <file>` 写自包含网表审计包（spec↔built + 机械比对 + 复核清单），交给不继承上下文的子 agent 复核 |
 | `node scripts/report.js` | 生成 `project-report.md`（概述/功能描述/功能特性/BOM/信号框架图/电源树/网络/门禁/遗留/建议；`--report build.json` 回填门禁结果与官方封装名） |
 | `node scripts/autofix.js` | 机械修复：NC、补去耦电容 |
@@ -123,11 +123,13 @@ node scripts/open.js open --dir ./myboard
 ## 测试
 
 ```bash
-npm test        # smoke + pipeline + dfm + depcheck 全链（corpus 单独跑：node test/corpus.js）
+npm test        # 基础、构建、文档示例、DFM、布局布线、3D 离线检查和依赖扫描
+npm run test:corpus  # 单独运行合法/非法语料
 ```
 
 - `node test/smoke.js`：生成临时工程做断言，确认格式符合官方示例约定（条数以 `npm test` 输出为准）。
 - `node test/pipeline.js`：声明式构建链路（design.json → build → 五门禁）回归（条数以 `npm test` 输出为准）。
+- `node test/docs.js`：对照标准 `--help` 检查文档中的选项及取值，用内置样例执行 Skill 中的构建、网表审计和报告命令，在模拟客户端中检查 `eda.js run` 的传参示例。
 - `node test/dfm.js`：DFM 规则 D009–D012 的触发/不触发/边界断言（阈值 override、score 扣减、真实产物零新增）。
 - `node test/corpus.js`：**合法/非法语料**——真实构建链产出合法基线，再对副本做最小篡改（`test/corpus/*.json` 声明清单），断言 validate/erc/lint/drc 必须按 `expect` 报出对应 code；检查器抓不到的变体标 `expect:{leak:true}` 记为已知盲区（`--probe` 重新观察实际输出以维护清单）。
 - `node scripts/depcheck.js`：全仓 `.js` 的 require/import 只允许 Node 内置与本仓库相对路径；`package.json` 依赖字段必须为空；无 `node_modules/`。
@@ -140,7 +142,7 @@ npm test        # smoke + pipeline + dfm + depcheck 全链（corpus 单独跑：
 
 1. 把触发问题的 design.json 缩到最小，放进 `test/fixtures/`（或直接写进 test 断言）。
 2. 在 `scripts/lib/{erc,intent,lint,drc}.js` 加一条能抓住它的规则（每个 finding 必须带 `fix` 字段——告诉 agent 怎么改 design）。
-3. 跑 `node scripts/eval.js`：确认新 case 从 FAIL 变 PASS，且 20+ 个旧 case 无回归（`--diff` 对比上次，token/秒数回归同样可见）。
+3. 跑 `node scripts/eval.js`：确认新 case 从 FAIL 变 PASS，且已有 case 无回归（`--diff` 对比上次，token/秒数回归同样可见）。
 
 ### 2. 可复用电路 → recipe（带 params）
 
@@ -148,7 +150,7 @@ npm test        # smoke + pipeline + dfm + depcheck 全链（corpus 单独跑：
 
 1. 从最接近的现有 recipe 复制，改成新电路；把阻容、频率、电压这些每次会变的值提为 `params`（见 `recipe/ldo-3v3.json` 的写法）。
 2. `node scripts/recipe.js list` 确认能列出；`recipe.js show <name>` 能看到 parts/nets。
-3. `eval.js` 会自动把 `recipe/*.json` 当 case 构建——保持它 lint/drc 满分。
+3. `eval.js` 默认只构建 `test/fixtures/*.json`。要覆盖新模板，先补全几何并加入该目录，或用 `--design <file>` 单独测试完整设计。
 
 ### 3. 每次改脚本 → eval 对比基线
 
@@ -165,18 +167,18 @@ node scripts/eval.js --design my-new-design.json   # 用同一把尺子度量新
 
 | 问题 | 答案 |
 | --- | --- |
-| `board` 尺寸不确定？ | 可省略——build 会按元件数自动扩板并打印一行提示 |
+| `board` 尺寸不确定？ | 可以先用 `--geometry` 查看几何。预检或生成 PCB 前必须填写 `board.width` 和 `board.height`（正数，单位 mil），不会自动扩板。仅生成原理图时用 `pcb: false` 或 `--schematic-only`，无需填写板框。 |
 | 什么时候降 `pcb.rules`？ | 0.5mm pitch（QFN/QFP/USB-C）→ `clearance 6, trackWidth 6`；常规 0603 → 默认（这些值是 DRC 判放置与导入铜的下限，不再有路由器参数） |
-| 电源线多宽？ | `nets: { "<电源网>": { "width": 30 } }`——**仅注记**（按电流推导线宽的交接信息，并在 DRC 判导入铜时作为该网下限）；本 skill 不布线 |
+| 电源线多宽？ | 用 `nets: { "<电源网>": { "width": 30 } }` 声明该网线宽下限（示例值，mil），按实际电流、铜厚和温升要求复核。 |
 | 未用引脚怎么接？ | 全部映射到 `"NC"`——ERC 会放行 |
 | IC 没去耦电容？ | `node scripts/autofix.js --design <file> --diff` 先看差异（自动补 100nF），确认后再去掉 `--diff` 写入 |
 | 封装库里没有？ | `"footprint": { "auto": "LQFP48" }`（SOP/QFN/DIP/HDR/SOT23-5/USB-C 等都支持）或手写 inline pads |
 | 电路原理怎么保证？ | `parts[].polarity` + `expect` 块（decoupling/pairs/valueRange/divider），第五道门禁查 |
-| 用户只给了一句话需求？ | 走 intake：`intake.js check --req`（缺必填→一次问完）→ `resolve`（选型+电源链+规则推导）→ `build.js --plan`（确认）→ `build.js` |
+| 用户只给了一句话需求？ | `intake.js check --req req.json` 确认需求，`intake.js resolve --req req.json --out design.json` 生成电路定义。先查几何并补全原理图、板框和 PCB 布局布线，再按 [SKILL.md](../SKILL.md) 预检和构建。 |
 | 交付板要布线/铺铜怎么办？ | AI 按几何规范编写走线；用客户端填充明确指定的铜区并复查 |
-| 导入/客户端返存的板 DRC 一片 D001？ | 那是文件里已有的铜（本 skill 自建的板没有铜）——在客户端调整或删除相应铜线；根因若是焊盘太近，改 `pcb.place`/`pcb.rules.clearance` 后 `build.js --force` 重放布局，再做铜 |
+| DRC 一片 D001？ | 核对报告指出的异网焊盘、走线和过孔，按实际工艺间距修正布局或走线。不要用 `--force` 覆盖要保留的客户端改动。 |
 | LDO 该接输入轨还是上一级的 5V？ | 接"高于自身输出的最近轨"（12V→buck→5V→ldo→3V3）；intake 的 upstream 推导已处理，压差过大只告警不改 BOM |
-| 构建前想给用户过目？ | `build.js --plan`：真实预演（lint/drc 分数是真的），目标目录零写入 |
+| 构建前想给用户过目？ | `build.js --plan` 不生成目标工程。纯本地器件会在临时目录预演；系统库器件只预检几何，客户端导入与完整检查要等正式构建。 |
 | 怎么证明零第三方依赖？ | `node scripts/depcheck.js`（`npm run depcheck`，已串进 `npm test`） |
 
 ## 库数据（2.x：没有本地缓存，全部走客户端）
@@ -191,7 +193,7 @@ node scripts/eval.js --design my-new-design.json   # 用同一把尺子度量新
 
 | 需要 | 做法 |
 |---|---|
-| 按型号找器件 | 设计里写 `"ic": "<系统库器件名>"`，或用 `node scripts/eda.js search --q/--lcsc` 查名字与编号 |
+| 按型号找器件 | 设计里写 `"ic": "<系统库器件名>"`，或用 `node scripts/eda.js search --q LM358` 查型号、`node scripts/eda.js search --lcsc C7950` 查编号 |
 | 精确 LCSC 编号 | 设计里加 `"lcsc": "C12345"` |
 | 库都查不到 | 自建 inline 符号 + `{auto}` 封装，按 datasheet 与用户确认，并声明 `pinoutSource` |
 

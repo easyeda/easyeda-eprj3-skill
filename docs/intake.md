@@ -38,10 +38,10 @@ node scripts/build.js --design design.json --dir <proj>           # 6. 正式构
 | 必填 | `function` | — | 一句话功能，含输入输出 |
 | 必填 | `power.input` | — | 电压+来源："5V USB-C" / "12V DC 端子" |
 | 建议问 | `power.rails` | 由功能推断（MCU→3V3，USB→5V） | 内部电源轨 |
-| 建议问 | `power.current_mA` | 200 | **注记**：按电流推线宽（≤500mA→16mil，<1A→20，<2A→30，≥2A→40），写入 `nets.{net}.width` 作为交接信息与导入铜的 DRC 每网下限；本 skill 不布线 |
+| 建议问 | `power.current_mA` | 200 | 按电流估算线宽并写入 `nets.{net}.width`，供布线和 DRC 参考，不代表载流能力已经验证 |
 | 建议问 | `interfaces` | [] | USB-C/UART/I2C/RS-485/按键/LED… |
 | 建议问 | `mcu` | null | 有 MCU 则自动拉 mcu-min + crystal |
-| 默认 | `board.width/height` | 忽略 | 2.2.8 起 `resolve` 只产出**电路定义**（网络/器件/约束），不含几何；构建前 AI 按 [ai-layout.md](ai-layout.md) 显式给出 `sch.place/wires`、`board` 和 `pcb.place/tracks/vias` |
+| 默认 | `board.width`、`board.height` | 无默认尺寸 | `resolve` 会保留成对提供的宽高。需求阶段可以暂缺，预检或构建 PCB 前必须补齐两个正数（mil），并按 [ai-layout.md](ai-layout.md) 补全几何。仅生成原理图无需板框。 |
 | 建议问 | `board.layers` | 2 | >2 会提示人工复核 |
 | 建议问 | `schematic.sheets` | 1 | **单页/多页询问**：全部模块放同一页还是分页；块 >8 个建议分页，跨页网络用网络端口连接 |
 | 建议问 | `constraints.crystal` | 有 MCU 即需要 | 8MHz 等 |
@@ -75,10 +75,10 @@ node scripts/build.js --design design.json --dir <proj>           # 6. 正式构
 
 合并时做两件保证正确性的事：
 
-1. **电源链推导**：`buck-5v`/`ldo-3v3` 的 `VIN` 自动接"低于自身输出、且高于输出的最近轨"。12V→5V→3V3 就是 `12V→buck→5V→ldo→3V3`，而不是把 LDO 直接挂在 12V 上。
+1. **电源链推导**：`buck-5v`/`ldo-3v3` 的 `VIN` 自动接高于自身输出的最近电源轨。12V→5V→3V3 就是 `12V→buck→5V→ldo→3V3`，而不是把 LDO 直接挂在 12V 上。
 2. **LDO 压差告警**：线性稳压压差 >6V 且电流 ≥150mA 时，方案摘要会打印热耗散估算并建议加一级 buck——**但不自动加**（改 BOM 属于人工确认点）。
 
-布线/铺铜相关的参数（路由器网格、密集板预置细规则）随 1.13 一起移除：本 skill 不布线也不铺铜，`nets.{net}.width` 只是给客户端施工用的注记。
+`resolve` 不生成走线或铺铜。先明确板框、布局和走线，再按 [SKILL.md](../SKILL.md) 选择布线方式并复核。
 
 匹配不上任何 recipe 时，`resolve` 不编造电路，方案摘要里直接写"需要手写 parts/blocks（docs/build.md）"。
 
@@ -103,5 +103,5 @@ node scripts/build.js --design design.json --dir <proj>           # 6. 正式构
 |---|---|---|
 | `requirement file is not valid JSON: Unexpected token '﻿'` | 记事本/VS Code 存成了带 BOM 的 UTF-8 | 已内建 BOM 容错；若仍出现，确认文件未被二次加密 |
 | `没有匹配到任何 recipe` | function/interfaces 用词太抽象（"控制板"） | 补具体接口词，或 `--recipe ldo-3v3,mcu-min` 显式指定 |
-| drc D001 成片 | 导入的/客户端返存的板：铜皮间距低于 `clearance`（本 skill 自建的板没有铜，不会触发） | 在客户端调整或删除相应铜线；若根因是焊盘太近，改 `pcb.rules.clearance` / `pcb.place` 后 `build.js --force` 重放布局，再回到客户端做铜 |
+| drc D001 成片 | 不同网络的铜间距不足或相交 | 按报告核对走线、焊盘和实际制造规则，修正几何后复查。重建前先保护客户端已有铜线。 |
 | `check` exit 1 | 必填缺失 | 把输出的追问文案**一次**发给用户 |

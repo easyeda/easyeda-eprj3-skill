@@ -53,6 +53,37 @@ try {
   assert(!fs.existsSync(preview.dir));
   assert.equal(preview.report.pcb.rats, 0);
 
+  // Only PCB output and its rehearsal need explicit dimensions, not inspection.
+  const omitBoard = (d) => { delete d.board; };
+  for (const [name, modify, flags] of [
+    ['no-board', omitBoard, []], ['no-board-plan', omitBoard, ['--plan']],
+    ['no-width', (d) => { delete d.board.width; }, []],
+    ['no-height', (d) => { delete d.board.height; }, []]
+  ]) {
+    const rejected = run(name, modify, flags, 1);
+    assert.match(rejected.stderr, /explicit board\.width and board\.height \(mil\)/);
+    assert(!fs.existsSync(rejected.dir));
+  }
+  for (const field of ['width', 'height']) {
+    const rejected = run(`zero-${field}`, (d) => { d.board[field] = 0; }, [], 1);
+    assert(rejected.stderr.includes(`board.${field} must be a positive number`));
+    assert(!fs.existsSync(rejected.dir));
+  }
+  assert(!fs.existsSync(run('geometry-no-board', omitBoard, ['--geometry']).dir));
+  assert.equal(run('sch-no-board', omitBoard, ['--schematic-only']).report.pcb.board, null);
+
+  const intake = require('../scripts/lib/intake');
+  const req = { function: 'LED', power: { input: '5V' }, pcb: { rules: { clearance: 7 } } };
+  const resolved = intake.resolve({ ...req, board: sample.board }, { noCache: true });
+  assert.deepEqual(resolved.design.board, sample.board);
+  assert.deepEqual(resolved.design.pcb.rules, req.pcb.rules);
+  assert.match(intake.renderPlan(resolved.plan), /500 × 350 mil/);
+  assert.match(intake.renderPlan(intake.resolve(req, { noCache: true }).plan), /board\.width.*board\.height/);
+  const sch = intake.resolve({ ...req, output: { schematic_only: true } }, { noCache: true });
+  assert.equal(sch.design.pcb, false);
+  assert.equal(sch.plan.rules, null);
+  assert.match(intake.renderPlan(sch.plan), /仅原理图/);
+
   const missing = run('missing', (d) => { delete d.sch.place.R2; }, [], 1);
   assert.match(missing.stderr, /sch\.place.*missing R2/);
   assert(!fs.existsSync(missing.dir));
@@ -117,9 +148,22 @@ try {
   assert.equal(emptyCopper.report.pcb.rats, 2);
   const draft = run('placement-draft', (d) => { d.pcb.mode = 'placed-only'; delete d.pcb.tracks; delete d.pcb.vias; });
   assert.equal(draft.report.pcb.rats, 2);
-  const schematicOnly = run('schematic-only', (d) => { d.pcb = false; });
+  const schematicOnly = run('schematic-only', (d) => { delete d.board; d.pcb = false; });
   assert.equal(schematicOnly.report.pcb.mode, null);
   assert(!fs.readdirSync(path.join(schematicOnly.dir, 'pcb')).some((name) => name.endsWith('.epcb2')));
+  for (const [name, expected] of [['schematic-only', '仅原理图'], ['sch-no-board', '仅原理图'], ['routed', '500 × 350 mil']]) {
+    const dir = path.join(tmp, name);
+    const result = spawnCaptured(process.execPath, [path.join(root, 'scripts/report.js'), '--dir', dir,
+      '--design', `${dir}.json`, '--report', `${dir}.report.json`]);
+    assert.equal(result.status, 0, result.stderr);
+    const md = fs.readFileSync(path.join(dir, 'project-report.md'), 'utf8');
+    assert(md.split('\n').find(line => line.startsWith('| 板框 |')).includes(expected));
+    assert.doesNotMatch(md, /默认填充/);
+    if (name !== 'routed') {
+      assert(md.includes('| DRC | 不适用 |') && md.includes('| netcheck | 不适用 |'));
+      assert.doesNotMatch(md, /含铜|五道门禁全部通过/);
+    } else assert(md.includes('| netcheck | 通过 |'));
+  }
   const unused = run('unused-pin', (d) => {
     d.parts[0].pins['1'] = 'NC';
     d.parts[1].pins['2'] = 'DNC1';

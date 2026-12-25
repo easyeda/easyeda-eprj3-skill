@@ -55,8 +55,8 @@ const FIELDS = [
     q: { zh: '板框与层数（本版只采电路定义与机械约束：层数、板框尺寸、固定孔——几何由 AI 在构建前显式给出）',
          en: 'Board & layers (this version records the circuit definition and mechanical constraints only: layers, board size, mounting holes — geometry is authored explicitly before the build)' } },
   { key: 'board.layers', tier: 'ask', def: 2,
-    q: { zh: '层数？（本 skill 不布线不铺铜，层数只是记录；>2 层的布线在客户端完成）',
-         en: 'Layer count? (this skill never routes or pours — the number is recorded; the copper happens in the client)' } },
+    q: { zh: '铜层数？（默认 2 层，多层板请复核叠层）',
+         en: 'Copper layer count? (default 2; verify the stackup for multilayer boards)' } },
   { key: 'schematic.sheets', tier: 'ask', def: 1,
     q: { zh: '原理图：全部电路模块放在同一页，还是按模块分页？（模块多/块 >8 个建议分页；每页内的跨页网络用网络端口连接）',
          en: 'Schematic: all modules on ONE sheet, or split across sheets? (>8 blocks suggest splitting; cross-sheet nets join through net ports)' } },
@@ -224,7 +224,7 @@ function check(req) {
     }
   }
   const layers = getPath(req, 'board.layers');
-  if (layers && layers > 2) notes.push(`层数 ${layers}：本工具链按 2 层布线，其余层需在客户端人工复核`);
+  if (layers && layers > 2) notes.push(`层数 ${layers}：请在客户端复核叠层和内层布线`);
   if (getPath(req, 'package') === '0805') notes.push('0805 暂无预设封装，按 0603 生成（可在 design 中改回）');
   return { ready: !missing.length, missing, ask, defaults, notes };
 }
@@ -344,26 +344,15 @@ function resolve(req, opts) {
   if (!used.length) derivedNotes.push('没有匹配到任何 recipe：需要手写 parts/blocks（docs/build.md）');
   applyPackage(design, getPath(req, 'package'));
 
-  // Handoff annotations derived from the requirement, not from taste:
-  //  · a rail's width follows declared current (30 mil ≈ 1 A @ 2 oz per
-  //    docs/development.md) — recorded on the net as intent for the human who
-  //    routes in the client (this skill never lays copper);
-  //  · pcb.rules stays a DRC contract only — nothing is "pre-armed" for a
-  //    router that no longer exists.
+  // Record width intent for the authored layout and DRC, not a current rating.
   const width = railWidth(current);
   for (const rail of [busNet, ...finalRails]) {
     if (rail === 'GND') continue;
     design.powers[rail] = 'up';
     design.nets[rail] = Object.assign({ width }, design.nets[rail] || {});
   }
-  // pcb.rules is a DRC contract only (clearance/trackWidth/edgeClearance +
-  // DFM floors). Since 1.13 there is no router, so nothing is "pre-armed" for
-  // it — dense boards no longer need fine rules, only a honest floor for the
-  // pad-spacing check and for copper a human later adds in the client.
-  if (req.pcb && req.pcb.rules) {
-    design.pcb = design.pcb || {};
-    design.pcb.rules = req.pcb.rules;
-  }
+  // PCB rules must not re-enable a schematic-only design.
+  if (design.pcb !== false && req.pcb?.rules) design.pcb.rules = req.pcb.rules;
   if (finalRails.length > 2 && !used.some((u) => u.recipe === 'power-tree')) {
     derivedNotes.push('多于 2 个电源轨：考虑显式 recipes:["power-tree"]');
   }
@@ -391,7 +380,8 @@ function resolve(req, opts) {
     input: busNet,
     rails: finalRails,
     current_mA: current,
-    board: design.board || 'auto-grow',
+    board: design.board,
+    schematicOnly: design.pcb === false,
     layers: getPath(req, 'board.layers') || 2,
     package: getPath(req, 'package') || '0603',
     recipes: used.map((u) => ({ recipe: u.recipe, parts: u.parts.length, fromCache: u.fromCache, deviceClass: u.deviceClass, device: u.device })),
@@ -478,7 +468,13 @@ function renderPlan(plan) {
   const L = [];
   L.push(`方案 ${plan.name}`);
   L.push(`  电源  输入 ${plan.input} → 轨 ${(plan.rails || []).join(' / ') || '—'}（${plan.current_mA} mA）`);
-  L.push(`  板框  按声明（${plan.layers} 层；几何由 AI 构建前显式给出，见 docs/ai-layout.md） · 封装 ${plan.package} · 交付完整原理图+PCB（铺铜区域由客户端填充并验证）`);
+  if (plan.schematicOnly) L.push('  交付  仅原理图，无需板框');
+  else {
+    const { width, height } = plan.board;
+    const size = Number.isFinite(width) && width > 0 && Number.isFinite(height) && height > 0
+      ? `${width} × ${height} mil` : '构建 PCB 前需填写 board.width 和 board.height（正数，mil）';
+    L.push(`  板框  ${size} · ${plan.layers} 层 · 封装 ${plan.package}`);
+  }
   L.push(`  模块  ${plan.recipes.map((r) => `${r.recipe}(${r.parts})${r.fromCache ? '*' : ''}`).join(' + ') || '无匹配 recipe — 需手写 design'}`);
   // coverage (report §9 P4): typed recipes pick their part by class + roles;
   // fixed-model ones still bake a specific chip in
@@ -487,7 +483,7 @@ function renderPlan(plan) {
   if (plan.recipes.length) {
     L.push(`  覆盖  类型化 ${typed.length}（${typed.map((r) => `${r.recipe}→${r.device}`).join(', ') || '无'}）`
       + ` · 固定模板 ${fixed.length}（${fixed.map((r) => r.recipe).join(', ') || '无'}）`
-      + `${fixed.length ? ' — 固定模板写死了型号，换型请改用类型化 recipe 或 board.gen.js' : ''}`);
+      + `${fixed.length ? ' — 换型请在设计中明确器件并核对引脚' : ''}`);
   }
   L.push(`  规模  ${plan.parts} parts · ${plan.nets.length} nets`);
   if (plan.rules || plan.railWidth) {
@@ -505,7 +501,7 @@ function renderPlan(plan) {
     }
   }
   for (const n of plan.notes) L.push(`  注意  ${n}`);
-  L.push('  下一步：用 build.js --geometry 查看引脚和焊盘，补全 AI 布局布线后再 --plan');
+  L.push(`  下一步：用 build.js --geometry 查看几何，补全${plan.schematicOnly ? '原理图' : '原理图、板框和 PCB 布局布线'}后再 --plan`);
   return L.join('\n');
 }
 

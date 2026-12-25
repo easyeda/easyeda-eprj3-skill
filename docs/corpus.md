@@ -11,7 +11,7 @@ set of whole projects, split in two halves:
   the `expect` that names which gate must report which code.
 
 ```bash
-node test/corpus.js              # also: npm run test:corpus (part of npm test)
+node test/corpus.js              # also: npm run test:corpus (separate from npm test)
 node test/corpus.js --probe      # print what each gate ACTUALLY reports, assert nothing
 node test/corpus.js --only pour  # only variants whose name contains "pour"
 ```

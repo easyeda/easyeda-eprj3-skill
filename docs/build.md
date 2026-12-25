@@ -9,7 +9,7 @@
 | `name`, `sheet`, `sheetNames` | Project and schematic document names |
 | `parts`, `blocks`, `sheets` | Circuit and functional grouping; set each block's sheet for multi-page designs |
 | `powers`, `nets`, `expect` | Power conventions, net-specific constraints and electrical design intent |
-| `board` | Exact rectangular PCB dimensions and enabled copper layer count |
+| `board` | PCB builds and `--plan` require explicit positive `board.width` and `board.height` in mil. `board.layers` defaults to 2. `--geometry` and schematic-only builds do not require dimensions. |
 | `sch`, `pcb` | AI-authored geometry; `pcb:false` skips PCB |
 
 See [AI layout](ai-layout.md) for the geometry schema and worked example.
@@ -146,27 +146,13 @@ find the device, self-build the inline symbol (functional pin grouping) + an
 and declare `pinoutSource: "按 datasheet 手工绘制（用户已确认）"` — I007 fails
 undeclared real-device pinouts. Never hand-type a real chip's pins from memory.
 
-### Typed recipes (`"bind"`)
+### Legacy typed recipes (`"bind"`)
 
-A recipe may declare that it needs a **kind** of device instead of a specific
-chip:
-
-```json
-{
-  "name": "ldo-typed",
-  "bind": { "device": { "class": "regulator.ldo", "requiredRoles": ["VIN", "VOUT", "GND"] } },
-  "ports": { "VIN": "VIN", "3V3": "VOUT", "GND": "GND" },
-  "parts": [ { "id": "U1", "$device": true }, ... ]
-}
-```
-
-`lib/select.js` picks the best IC entry of that class by role coverage
-(`node scripts/recipe.js devices [--class X]` lists what the library has);
-`recipe.js apply … --device NAME` forces one. The chosen entry's `pinRoles`
-expand into `roles: { ROLE: net }` on the part, which `design.js` turns into
-pin→net and the intent gate checks as **I008** (required roles bound, no pin in
-two roles bound to different nets). With no device in the class the build
-fails and names the missing capability — it never invents a pinout.
+2.x has no local class-based device catalog. `recipe.js devices` cannot list
+system-library devices, and `--device` cannot resolve a `bind.device` slot.
+For recipes such as `ldo-typed`, replace the `$device` placeholder with an
+explicit `ic` part and verified pin-to-net mapping, then remove the legacy
+binding before applying the recipe. See the IC pinout example above.
 
 ### Inline footprints
 
@@ -221,10 +207,7 @@ A recipe may also be **parameterised**, which turns it into a reusable block:
 node scripts/recipe.js list                       # table: parts, params, blocks
 node scripts/recipe.js show rc-lowpass             # resolved summary + apply hint
 node scripts/recipe.js apply rc-lowpass --to design.json \
-     --set r=4k7,c=22nF \                          # override params (${r} → 4k7)
-     --net SIG_IN=AF_IN \                          # rename nets inside the recipe
-     --suffix _2 \                                 # suffix for colliding part ids
-     --out merged.json                             # default: overwrite --to
+     --set r=4k7,c=22nF --net SIG_IN=AF_IN --suffix _2 --out merged.json
 ```
 
 `apply` merges `parts`, `blocks` and `powers` into the target design, renames
